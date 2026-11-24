@@ -93,7 +93,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
 
     def transform(_service_data, changeset, params, socket) do
       changeset
-      |> AffectedServiceSlice.build_stop_information(socket)
+      |> AffectedServiceSlice.filter_stop_selections(socket)
       |> AffectedServiceSlice.build_trip_information(socket)
       |> AffectedServiceSlice.apply_detour(socket, params)
       |> AffectedServiceSlice.transform_changeset(params)
@@ -220,21 +220,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     end
   end
 
-  def build_stop_information(changeset, socket) do
+  def filter_stop_selections(changeset, socket) do
     available_stops = available_stops_from_socket(socket)
     stop_names_and_ids = Changeset.get_field(changeset, :stop_names_and_ids) || []
     direction = Changeset.get_field(changeset, :direction)
 
-    ids_from_stop_names_and_ids =
-      stop_names_and_ids
-      |> Enum.map(fn name_and_id ->
-        if String.contains?(name_and_id, "|") do
-          [_name, id] = String.split(name_and_id, "|")
-          id
-        else
-          name_and_id
-        end
-      end)
+    ids_from_stop_names_and_ids = Enum.map(stop_names_and_ids, &safe_get_id/1)
 
     if Enum.empty?(available_stops) and Enum.any?(stop_names_and_ids) do
       changeset
@@ -253,23 +244,22 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
         |> Enum.map(& &1.id)
 
       filtered_stop_names_and_ids =
-        Enum.filter(
-          stop_names_and_ids,
-          fn name_and_id ->
-            if String.contains?(name_and_id, "|") do
-              [_name, id] = String.split(name_and_id, "|")
-              id in stop_info
-            else
-              name_and_id
-            end
-          end
-        )
+        Enum.filter(stop_names_and_ids, &(safe_get_id(&1) in stop_info))
 
       changeset
       |> Changeset.cast(
         %{stop_names_and_ids: filtered_stop_names_and_ids},
         [:stop_names_and_ids]
       )
+    end
+  end
+
+  defp safe_get_id(name_and_id) do
+    if String.contains?(name_and_id, "|") do
+      [_name, id] = String.split(name_and_id, "|")
+      id
+    else
+      name_and_id
     end
   end
 
