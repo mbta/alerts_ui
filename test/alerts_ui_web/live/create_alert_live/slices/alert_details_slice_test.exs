@@ -203,12 +203,16 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
          ]},
         {StopsRepo, [],
          [
-           by_route: fn _, _, _ ->
-             [
-               %Stop{id: "71", name: "Massachusetts Ave opp Inman St"},
-               %Stop{id: "72", name: "Massachusetts Ave @ Pearl St"},
-               %Stop{id: "73", name: "Massachusetts Ave @ Sidney St"}
-             ]
+           by_route: fn
+             _, 1, _ ->
+               [
+                 %Stop{id: "71", name: "Massachusetts Ave opp Inman St"},
+                 %Stop{id: "72", name: "Massachusetts Ave @ Pearl St"},
+                 %Stop{id: "73", name: "Massachusetts Ave @ Sidney St"}
+               ]
+
+             _, 0, _ ->
+               []
            end
          ]}
       ]) do

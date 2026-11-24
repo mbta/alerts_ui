@@ -241,14 +241,14 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     else
       stop_info =
         available_stops
-        |> Enum.filter(&(&1.id in ids_from_stop_names_and_ids))
         |> Enum.filter(fn s ->
-          direction in [
-            nil,
-            "default",
-            s.direction_id,
-            Integer.to_string(s.direction_id)
-          ]
+          s.id in ids_from_stop_names_and_ids and
+            direction in [
+              nil,
+              "default",
+              s.direction_id,
+              Integer.to_string(s.direction_id)
+            ]
         end)
         |> Enum.map(& &1.id)
 
@@ -306,7 +306,6 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     |> clear_selections_on_change(params)
     |> ensure_stop_names_and_ids()
     |> ensure_trip_ids()
-    # |> filter_stops_by_direction()
     |> split_stop_names_and_ids()
     |> ensure_modal_date()
   end
@@ -722,26 +721,6 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     end
   end
 
-  # defp filter_stops_by_direction(changeset) do
-  #   marker =
-  #     case Changeset.get_field(changeset, :direction) do
-  #       "0" -> ~r/inbound/
-  #       "1" -> ~r/outbound/
-  #       _ -> ~r/\A\Z/
-  #     end
-
-  #   stop_names_and_ids =
-  #     changeset
-  #     |> Changeset.get_field(:stop_names_and_ids)
-  #     |> Enum.filter(&(!(&1 =~ marker)))
-
-  #   Changeset.cast(
-  #     changeset,
-  #     %{stop_names_and_ids: stop_names_and_ids},
-  #     [:stop_names_and_ids]
-  #   )
-  # end
-
   defp split_stop_names_and_ids(changeset) do
     split_names_and_ids =
       Changeset.get_field(changeset, :stop_names_and_ids)
@@ -1083,7 +1062,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
           </li>
         </ul>
       </div>
-      <p :if={@show_stop_ids}>
+      <p :if={@show_stop_ids} id="ids-viewer">
         Selected stop ids: {(@form[:stop_ids].value || []) |> Enum.join(", ")} Selected route ids: {(@form[
                                                                                                        :route_ids
                                                                                                      ].value ||
