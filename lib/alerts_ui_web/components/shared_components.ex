@@ -673,7 +673,7 @@ defmodule AlertsUIWeb.SharedComponents do
     >
       <div id={"#{@id}-bg"} class="bg-black/90 fixed inset-0 transition-opacity" aria-hidden="true" />
       <div
-        class="absolute inset-0 flex place-content-center place-items-center"
+        class="absolute inset-0 flex place-content-center place-items-center cursor-auto"
         aria-labelledby={"#{@id}-title"}
         aria-describedby={"#{@id}-description"}
         role="dialog"
