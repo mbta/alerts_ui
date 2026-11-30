@@ -32,7 +32,7 @@ defmodule AlertsUI.Jobs.TripValidationWorker do
       %{alert_ids: alert_ids, last_service_date: last_service_date} = trip_id_map[trip_id]
 
       Logger.warning(
-        "#{__MODULE__}: Trip #{trip_id} will be invalid after #{last_service_date} but is still listed in alert(s) #{Enum.join(alert_ids, ",")}"
+        "SPLUNK: #{__MODULE__}: Trip #{trip_id} will be invalid after #{last_service_date} but is still listed in alert(s) #{Enum.join(alert_ids, ",")}"
       )
     end)
 
