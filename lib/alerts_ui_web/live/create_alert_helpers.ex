@@ -265,10 +265,10 @@ defmodule AlertsUIWeb.CreateAlertHelpers do
   def get_parents_of_missed_stops(original_missed_stops, stops_we_already_have, direction_id) do
     # get missed stops from bus detours that are child stops
     # and thus weren't in the list of available stops
-
     original_missed_stops
     |> Enum.reject(fn stop_id -> stop_id in Enum.map(stops_we_already_have, & &1.id) end)
     |> Enum.map(&StopsRepo.get_parent/1)
+    |> Enum.map(&Map.put(&1, :direction_id, direction_id))
     |> map_direction_names_to_stops(direction_id)
   end
 
@@ -380,6 +380,7 @@ defmodule AlertsUIWeb.CreateAlertHelpers do
 
   @spec available_stops_for_bus_stop_route([String.t()]) :: [Stop.t()]
   defp available_stops_for_bus_stop_route(route_id_lists) do
+    # used for stop-route
     outbound =
       route_id_lists
       |> Enum.map(&StopsRepo.by_route(&1, 0, include: ""))
@@ -412,16 +413,21 @@ defmodule AlertsUIWeb.CreateAlertHelpers do
   defp get_stops_by_route(route, direction, 3) do
     route
     |> StopsRepo.by_route(direction, include: "")
+    |> Enum.map(&Map.put(&1, :direction_id, direction))
     |> map_direction_names_to_stops(direction)
   end
 
   defp get_stops_by_route(route, direction, _route_type) do
     StopsRepo.by_route(route, direction, include: "")
+    |> Enum.map(&Map.put(&1, :direction_id, direction))
   end
 
   defp map_direction_names_to_stops(stops, direction) do
     direction_word = if direction == 0, do: "outbound", else: "inbound"
-    Enum.map(stops, fn stop -> Map.put(stop, :name, stop.name <> " (#{direction_word})") end)
+
+    Enum.map(stops, fn stop ->
+      Map.put(stop, :name, stop.name <> " (#{direction_word})")
+    end)
   end
 
   def filter_out_old_trips(schedules, current_time \\ DateTime.utc_now()) do
