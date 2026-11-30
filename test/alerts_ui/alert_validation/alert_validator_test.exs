@@ -401,7 +401,7 @@ defmodule AlertsUI.AlertValidation.AlertValidatorTest do
           AlertValidator.validate_alerts() |> AlertValidator.format_invalid_alerts("current")
 
         assert result ==
-                 "The following alerts have entities that no longer exist in current GTFS:|Alert 456:|Facilities: 2||Alert 345:|Trips: 2||Alert 234:|Stops: 2||Alert 123:|Routes: 2"
+                 "SPLUNK: The following alerts have entities that no longer exist in current GTFS:|Alert 456:|Facilities: 2||Alert 345:|Trips: 2||Alert 234:|Stops: 2||Alert 123:|Routes: 2"
       end
     end
 
@@ -455,7 +455,7 @@ defmodule AlertsUI.AlertValidation.AlertValidatorTest do
           |> AlertValidator.format_invalid_alerts("upcoming", "Commuter Rail ")
 
         assert result ==
-                 "The following Commuter Rail alerts have entities that no longer exist in upcoming GTFS:|Alert 345:|Trips: 2||Alert 234:|Stops: 2||Alert 123:|Routes: 2"
+                 "SPLUNK: The following Commuter Rail alerts have entities that no longer exist in upcoming GTFS:|Alert 345:|Trips: 2||Alert 234:|Stops: 2||Alert 123:|Routes: 2"
       end
     end
   end

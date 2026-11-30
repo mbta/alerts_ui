@@ -70,6 +70,10 @@ There are some useful flags you can add at the end of that command:
 * `--grep-invert @mutating` to run the tests _not_ tagged with `@mutating`
 * `--ui` to run with the UI (good for debugging and developing tests)
 
+### Splunk logs
+
+Any log lines prepended with `SPLUNK:` have Splunk alerts/alarms searching for the exact wording of the log. Please do not change these without modifiying the relevant Splunk alerts.
+
 
 ## Development
 
