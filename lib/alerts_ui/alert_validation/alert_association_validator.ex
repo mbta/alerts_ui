@@ -1,8 +1,8 @@
 defmodule AlertsUI.AlertValidation.AlertAssociationValidator do
   @moduledoc """
     Checks open alerts that have duration certainties of KNOWN or UNKNOWN against
-    provided API url. If they have any stops or trips that are not associated with their routes,
-    the alert IDs are logged so Splunk can alert
+    the environment's set API url. If they have any stops or trips that are not associated
+    with their routes, the alert IDs are logged so Splunk can alert
     interested parties. If you want to make this run for upcoming,
     then the api library functions need updated to take the api key.
   """
