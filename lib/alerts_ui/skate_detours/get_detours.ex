@@ -5,10 +5,16 @@ defmodule AlertsUI.SkateDetours.GetDetours do
   require Logger
   alias AlertsUI.Models.{RouteSegments, SkateDetour}
 
-  def get_detours(with_route_segments? \\ false) do
+  def get_detours(include_all_data? \\ false) do
     case read_data() do
       {:ok, data} ->
-        parse_json(data, with_route_segments?)
+        detour_map = parse_json(data, include_all_data?)
+        if include_all_data? do
+          detour_map
+        else
+        # filter out text-only detours
+        Enum.reject(detour_map, &is_nil(&1.missed_stops))
+        end
 
       {:error, reason} ->
         Logger.error("Could not read Skate Detours" <> reason)
@@ -19,17 +25,15 @@ defmodule AlertsUI.SkateDetours.GetDetours do
   @spec parse_json(binary(), boolean()) :: list()
   defp parse_json("", _), do: []
 
-  defp parse_json(data, with_route_segments?) do
+  defp parse_json(data, include_all_data?) do
     data
     |> String.trim()
     |> String.split("\n")
-    |> Enum.map(&parse_detour(&1, with_route_segments?))
-    # filter out text-only detours
-    |> Enum.reject(&is_nil(&1.missed_stops))
+    |> Enum.map(&parse_detour(&1, include_all_data?))
   end
 
   @spec parse_detour(binary(), boolean()) :: SkateDetour.t()
-  defp parse_detour(data, with_route_segments?) do
+  defp parse_detour(data, include_all_data?) do
     # not parsing the route_segments because they're huge and we don't currently need them
     data = data |> Jason.decode!()
 
@@ -49,7 +53,7 @@ defmodule AlertsUI.SkateDetours.GetDetours do
       connection_points_text_only: Map.get(data, "connections_points_text_only")
     }
 
-    if with_route_segments? do
+    if include_all_data? do
       Map.merge(detour, %{route_segments: Map.get(data, "route_segments") |> parse_route_segments})
     else
       detour
