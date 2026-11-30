@@ -160,7 +160,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.DeliverySlice do
                       [
                         "w-full min-h-40 z-20 mt-3",
                         if(String.length(@form[:header_text].value || "") >= 4000,
-                          do: "!border-error border-b",
+                          do: "!border-text-error border-b",
                           else: "border-b-0"
                         )
                       ]

@@ -518,13 +518,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
               field={@form[:header_text]}
               label="Main message"
               phx-debounce={120}
-              maxlength="255"
               id="header_input"
               class={
                 [
                   "w-full min-h-40 z-20 mt-3",
                   if(String.length(@form[:header_text].value || "") >= 255,
-                    do: "!border-error border-b",
+                    do: "!border-text-error border-b",
                     else: "border-b-0"
                   )
                 ]
@@ -558,13 +557,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
                 [
                   "w-full min-h-40 z-20 mt-3",
                   if(String.length(@form[:description_text].value || "") >= 3000,
-                    do: "!border-error border-b",
+                    do: "!border-text-error border-b",
                     else: "border-b-0"
                   )
                 ]
                 |> Enum.join(" ")
               }
-              maxlength="3000"
               value={@description_text}
             />
             <.textarea_footer

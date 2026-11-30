@@ -1446,7 +1446,7 @@ defmodule AlertsUIWeb.SharedComponents do
     assigns =
       assigns
       |> assign_new(:value, fn -> field.value end)
-      |> assign(:at_limit, String.length(field.value || "") >= assigns.character_limit)
+      |> assign(:at_limit, String.length(field.value || "") > assigns.character_limit)
       |> assign(:errors, Enum.map(field.errors, &CoreComponents.translate_error(&1)))
 
     ~H"""
@@ -1455,10 +1455,10 @@ defmodule AlertsUIWeb.SharedComponents do
       if(@errors != [], do: "border-danger")
     ]}>
       <.copy_button :if={@copy_id} title={@copy_title} copy_id={@copy_id} />
-      <div class={["text-text-secondary ml-auto", if(@at_limit, do: "!text-error")]}>
+      <div class={["text-text-secondary ml-auto", if(@at_limit, do: "!text-text-error")]}>
         {String.length(@value || "")}/{@character_limit}
         <span :if={@at_limit} class="ml-1">
-          Character limit reached
+          Character limit exceeded
         </span>
       </div>
     </div>
