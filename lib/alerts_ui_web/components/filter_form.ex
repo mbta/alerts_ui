@@ -3,7 +3,7 @@ defmodule AlertsUIWeb.FilterForm do
   Components for the filtering on the View Alerts page.
   Originally, these were in SharedComponents in the hopes of reusability,
   but the components ended up pretty tied to the Flop table, so now
-  they embrace being speciialized.
+  they embrace being specialized.
   """
   use Phoenix.Component
   use AlertsUIWeb, :verified_routes
@@ -376,33 +376,17 @@ defmodule AlertsUIWeb.FilterForm do
       Map.get(grouped_routes, 3, []),
       Map.get(grouped_routes, 4, [])
     ]
-    # Within each group, sort alphanumerically
+    # Within each group, sort alphabetically
+    # (but leave bus routes the way they came)
     |> Enum.flat_map(fn route_sub_list ->
       route_sub_list
-      |> Enum.map(fn route -> parse_route_name(route) end)
-      |> Enum.sort(&comparator/2)
-      |> Enum.map(&build_route_option/1)
+      |> Enum.sort_by(&sort_order/1)
+      |> Enum.map(fn {name, _type, id} -> {name, id} end)
     end)
   end
 
-  defp comparator({a, _}, {b, _}) when is_integer(a) and is_integer(b), do: a <= b
-  defp comparator({a, _}, _) when is_integer(a), do: false
-  defp comparator(_, {b, _}) when is_integer(b), do: true
-  defp comparator({a, _}, {b, _}), do: a <= b
-
-  # Turns strings into sortable integers, if relevant
-  defp parse_route_name({route_name, _route_type, route_id}) do
-    case Integer.parse(route_name) do
-      :error -> {route_name, route_id}
-      {result, _rest} -> {result, route_id}
-    end
-  end
-
-  # Stringify the route again, so the SelectFormatter works properly
-  defp build_route_option({route_name, route_id}) when is_integer(route_name),
-    do: {Integer.to_string(route_name), route_id}
-
-  defp build_route_option(route), do: route
+  def sort_order({_, 3, _}), do: nil
+  def sort_order({name, _route_type, _id}), do: name
 
   def format_service_type_options do
     [

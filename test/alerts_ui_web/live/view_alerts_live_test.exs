@@ -311,13 +311,13 @@ defmodule AlertsUIWeb.ViewAlertsLiveTest do
         all: fn ->
           [
             build(:route, %{type: 1, name: "Red Line", id: "Red"}),
+            build(:route, %{type: 3, name: "CT3", id: "708"}),
             build(:route, %{type: 3, name: "62", id: "62"}),
             build(:route, %{type: 3, name: "67", id: "67"}),
             build(:route, %{type: 3, name: "76", id: "76"}),
             build(:route, %{type: 2, name: "Fitchburg Line", id: "CR-Fitchburg"}),
             build(:route, %{type: 0, name: "Green Line-C", id: "Green-C"}),
-            build(:route, %{type: 3, name: "350", id: "350"}),
-            build(:route, %{type: 3, name: "CT3", id: "708"})
+            build(:route, %{type: 3, name: "350", id: "350"})
           ]
         end
       ) do
