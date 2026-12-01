@@ -17,14 +17,16 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.DeliverySlice do
     :effect_name,
     :route_type,
     :header_text,
-    :accept_banner,
     :banner_sync_toggle,
     :banner_text,
     :notification_toggle,
     :view_banner
   ]
 
+  def banner_max_char, do: 4000
+
   defimpl Slice, for: __MODULE__ do
+    alias AlertsUIWeb.CreateAlertLive.Slices.DeliverySlice
     import Ecto.Changeset
 
     def mount(_delivery_data, socket, _base_params), do: socket
@@ -73,8 +75,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.DeliverySlice do
         view_banner: view_banner,
         banner_sync_toggle: banner_sync_toggle,
         banner_text: banner_text,
-        notification_toggle: notification_toggle,
-        accept_banner: delivery_data.accept_banner
+        notification_toggle: notification_toggle
       })
     end
 
@@ -83,16 +84,13 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.DeliverySlice do
 
     def validate(delivery_data, changeset, _params, _socket) do
       if delivery_data.view_banner do
-        always_validate_acceptance(changeset, :accept_banner, "Check box to show you understand")
+        changeset
+        |> validate_length(:banner_text,
+          max: DeliverySlice.banner_max_char(),
+          message: "Banner text character limit exceeded"
+        )
       else
         changeset
-      end
-    end
-
-    def always_validate_acceptance(changeset, field, message) do
-      case get_field(changeset, field) do
-        missing when missing == false -> add_error(changeset, field, message)
-        _ -> changeset
       end
     end
 
@@ -154,22 +152,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.DeliverySlice do
                     field={@form[:banner_text]}
                     label="Website banner text"
                     phx-debounce={120}
-                    maxlength="255"
                     id="banner_input"
-                    class={
-                      [
-                        "w-full min-h-40 z-20 mt-3",
-                        if(String.length(@form[:header_text].value || "") >= 4000,
-                          do: "!border-text-error border-b",
-                          else: "border-b-0"
-                        )
-                      ]
-                      |> Enum.join(" ")
-                    }
+                    class="w-full min-h-40 z-20 mt-3"
                     value={@form[:banner_text].value}
                   />
                   <.textarea_footer
-                    character_limit={4000}
+                    character_limit={banner_max_char()}
                     copy_id="#alert_data_banner_text"
                     copy_title="Copy banner text to Clipboard"
                     field={@form[:banner_text]}

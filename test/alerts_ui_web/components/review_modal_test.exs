@@ -460,6 +460,8 @@ defmodule AlertsUIWeb.Components.ReviewModalTest do
 
         open_review_modal(view)
 
+        render_async(view)
+
         assert render(view) =~ ~r/Routes:.*Framingham\/Worcester Line/s
         assert render(view) =~ ~r/Direction:.*Outbound/s
 
@@ -1114,8 +1116,7 @@ defmodule AlertsUIWeb.Components.ReviewModalTest do
           "alert_data" => %{
             "view_banner" => true,
             "banner_sync_toggle" => false,
-            "banner_text" => "Well hello there",
-            "accept_banner" => true
+            "banner_text" => "Well hello there"
           }
         })
 
@@ -1153,8 +1154,7 @@ defmodule AlertsUIWeb.Components.ReviewModalTest do
         fill_out_form(view, "form", %{
           "alert_data" => %{
             "notification_toggle" => false,
-            "view_banner" => true,
-            "accept_banner" => true
+            "view_banner" => true
           }
         })
 
