@@ -491,6 +491,98 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
     end
 
     @tag :logged_in_user
+    test "shows error if header text exceeds 255 characters", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Ferry", "Delay")
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "header_text" => String.duplicate("a", 255),
+          "header_sync_toggle" => false
+        }
+      })
+
+      html = render_async(view, 1000)
+      assert html =~ ~s(255/255)
+      refute html =~ ~s(Main message character limit exceeded)
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "header_text" => String.duplicate("a", 256)
+        }
+      })
+
+      html = render_async(view)
+      assert html =~ ~s(256/255)
+      assert view |> render() =~ ~s(Main message character limit exceeded)
+    end
+
+    @tag :logged_in_user
+    test "shows error if description text exceeds 3000 characters", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Ferry", "Delay")
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "description_text" => String.duplicate("a", 3000),
+          "description_sync_toggle" => false
+        }
+      })
+
+      html = render_async(view, 1000)
+      assert html =~ ~s(3000/3000)
+      refute html =~ ~s(Supporting information character limit exceeded)
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "description_text" => String.duplicate("a", 3001)
+        }
+      })
+
+      html = render_async(view)
+      assert html =~ ~s(3001/3000)
+      assert html =~ ~s(Supporting information character limit exceeded)
+    end
+
+    @tag :logged_in_user
+    test "shows flash error if text fields exceed limit", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Ferry", "Delay")
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "header_text" => String.duplicate("a", 256),
+          "header_sync_toggle" => false,
+          "description_text" => String.duplicate("b", 3001),
+          "description_sync_toggle" => false
+        }
+      })
+
+      render_async(view, 1000)
+      open_review_modal(view)
+
+      render_async(view)
+
+      flash =
+        view
+        |> element("#flash")
+        |> render()
+
+      assert flash =~ ~s(Main message character limit exceeded)
+      assert flash =~ ~s(Supporting information character limit exceeded)
+    end
+
+    @tag :logged_in_user
     test "duration works correctly in case where time is start-to-end in future the same day", %{
       conn: conn
     } do
