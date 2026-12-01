@@ -56,10 +56,10 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
 
   defimpl Slice, for: __MODULE__ do
     import Ecto.Changeset
-    alias AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice
+
     alias AlertsUI.Models.Alert
     alias AlertsUIWeb.CreateAlertLive.Helpers.Validation
-    alias AlertsUIWeb.CreateAlertLive.Slices.AccessAffectedServiceSlice
+    alias AlertsUIWeb.CreateAlertLive.Slices.{AccessAffectedServiceSlice, AlertDetailsSlice}
     alias AlertsUIWeb.Helpers.DateTimeHelpers
     alias MBTAV3API.Stops.Stop
     alias Phoenix.LiveView.AsyncResult
