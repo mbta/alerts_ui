@@ -165,6 +165,66 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.DeliverySliceTest do
     end
 
     @tag :logged_in_user
+    test "shows error if banner text exceeds 4000 characters", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Ferry", "Delay")
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "banner_text" => String.duplicate("a", 4000),
+          "banner_sync_toggle" => false,
+          "view_banner" => true
+        }
+      })
+
+      html = render_async(view, 1000)
+      assert html =~ ~s(4000/4000)
+      refute html =~ ~s(Banner text character limit exceeded)
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "banner_text" => String.duplicate("a", 4001)
+        }
+      })
+
+      html = render_async(view)
+      assert html =~ ~s(4001/4000)
+      assert html =~ ~s(Banner text character limit exceeded)
+    end
+
+    @tag :logged_in_user
+    test "shows flash error if text fields exceed limit", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Ferry", "Delay")
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "banner_text" => String.duplicate("a", 4001),
+          "banner_sync_toggle" => false,
+          "view_banner" => true
+        }
+      })
+
+      render_async(view, 1000)
+      open_review_modal(view)
+
+      render_async(view)
+
+      flash =
+        view
+        |> element("#flash")
+        |> render()
+
+      assert flash =~ ~s(Banner text character limit exceeded)
+    end
+
+    @tag :logged_in_user
     test "renders correctly while editing", %{conn: conn} do
       alert_params =
         build(
