@@ -1459,7 +1459,7 @@ defmodule AlertsUIWeb.SharedComponents do
         {String.length(@value || "")}/{@character_limit}
       </div>
     </div>
-    <.input_error :for={msg <- @errors} class="ml-1 relative">{msg}</.input_error>
+    <.input_error :for={msg <- @errors} class="mt-2 ml-1 relative">{msg}</.input_error>
     """
   end
 
