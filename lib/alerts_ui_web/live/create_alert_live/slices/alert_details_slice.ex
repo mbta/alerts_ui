@@ -164,7 +164,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
         )
         |> validate_length(:description_text,
           max: AlertDetailsSlice.description_max_char(),
-          message: "Main message character limit exceeded"
+          message: "Supporting information character limit exceeded"
         )
 
       if socket.assigns.submitted? do
