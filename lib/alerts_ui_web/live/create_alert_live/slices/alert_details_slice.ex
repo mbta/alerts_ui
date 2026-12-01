@@ -63,7 +63,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
     @severity_options SeverityLevel.severity_tuples()
                       |> Enum.map(fn {desc, severity, _level} -> {desc, severity} end)
 
-    @required_fields %{header_text: "can't be blank"}
+    @required_fields %{header_text: "Enter message text"}
 
     @cdn_host "cdn.mbta.com"
 
@@ -154,6 +154,10 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
         changeset
         |> validate_url(get_field(changeset, :url))
         |> validate_image_fields(image_size, image_url)
+        |> validate_length(:header_text,
+          max: 255,
+          message: "Main message character limit exceeded"
+        )
 
       if socket.assigns.submitted? do
         changeset
@@ -520,13 +524,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
               phx-debounce={120}
               id="header_input"
               class={
-                [
-                  "w-full min-h-40 z-20 mt-3",
-                  if(String.length(@form[:header_text].value || "") >= 255,
-                    do: "!border-text-error border-b",
-                    else: "border-b-0"
-                  )
-                ]
+                ["w-full min-h-40 z-20 mt-3"]
                 |> Enum.join(" ")
               }
               value={@header_text}
@@ -555,11 +553,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
               id="description_input"
               class={
                 [
-                  "w-full min-h-40 z-20 mt-3",
-                  if(String.length(@form[:description_text].value || "") >= 3000,
-                    do: "!border-text-error border-b",
-                    else: "border-b-0"
-                  )
+                  "w-full min-h-40 z-20 mt-3"
                 ]
                 |> Enum.join(" ")
               }
