@@ -224,23 +224,24 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     available_stops = available_stops_from_socket(socket)
     stop_names_and_ids = Changeset.get_field(changeset, :stop_names_and_ids) || []
     direction = Changeset.get_field(changeset, :direction)
+    route_ids = Changeset.get_field(changeset, :route_ids)
 
     ids_from_stop_names_and_ids = Enum.map(stop_names_and_ids, &safe_get_id/1)
 
-    if Enum.empty?(available_stops) and Enum.any?(stop_names_and_ids) do
+    # the green line is an exception (as always) and its stops should not be filtered
+    if route_ids == ["Green"] or (Enum.empty?(available_stops) and Enum.any?(stop_names_and_ids)) do
       changeset
     else
       stop_info =
         available_stops
         |> Enum.filter(fn s ->
-          is_nil(s.direction_id) or
-            (s.id in ids_from_stop_names_and_ids and
-               direction in [
-                 nil,
-                 "default",
-                 s.direction_id,
-                 Integer.to_string(s.direction_id)
-               ])
+          s.id in ids_from_stop_names_and_ids and
+            direction in [
+              nil,
+              "default",
+              s.direction_id,
+              Integer.to_string(s.direction_id)
+            ]
         end)
         |> Enum.map(& &1.id)
 
