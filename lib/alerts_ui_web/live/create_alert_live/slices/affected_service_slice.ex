@@ -233,13 +233,14 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
       stop_info =
         available_stops
         |> Enum.filter(fn s ->
-          s.id in ids_from_stop_names_and_ids and
-            direction in [
-              nil,
-              "default",
-              s.direction_id,
-              Integer.to_string(s.direction_id)
-            ]
+          is_nil(s.direction_id) or
+            (s.id in ids_from_stop_names_and_ids and
+               direction in [
+                 nil,
+                 "default",
+                 s.direction_id,
+                 Integer.to_string(s.direction_id)
+               ])
         end)
         |> Enum.map(& &1.id)
 
