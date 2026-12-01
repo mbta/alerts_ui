@@ -51,8 +51,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
     url: ""
   ]
 
+  def header_max_char, do: 255
+  def description_max_char, do: 3000
+
   defimpl Slice, for: __MODULE__ do
     import Ecto.Changeset
+    alias AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice
     alias AlertsUI.Models.Alert
     alias AlertsUIWeb.CreateAlertLive.Helpers.Validation
     alias AlertsUIWeb.CreateAlertLive.Slices.AccessAffectedServiceSlice
@@ -155,7 +159,11 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
         |> validate_url(get_field(changeset, :url))
         |> validate_image_fields(image_size, image_url)
         |> validate_length(:header_text,
-          max: 255,
+          max: AlertDetailsSlice.header_max_char(),
+          message: "Main message character limit exceeded"
+        )
+        |> validate_length(:description_text,
+          max: AlertDetailsSlice.description_max_char(),
           message: "Main message character limit exceeded"
         )
 
@@ -523,14 +531,11 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
               label="Main message"
               phx-debounce={120}
               id="header_input"
-              class={
-                ["w-full min-h-40 z-20 mt-3"]
-                |> Enum.join(" ")
-              }
+              class="w-full min-h-40 z-20 mt-3"
               value={@header_text}
             />
             <.textarea_footer
-              character_limit={255}
+              character_limit={header_max_char()}
               copy_id="#alert_data_header_text"
               copy_title="Copy main message to Clipboard"
               field={@form[:header_text]}
@@ -551,16 +556,11 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
               label="Supporting information"
               phx-debounce={120}
               id="description_input"
-              class={
-                [
-                  "w-full min-h-40 z-20 mt-3"
-                ]
-                |> Enum.join(" ")
-              }
+              class="w-full min-h-40 z-20 mt-3"
               value={@description_text}
             />
             <.textarea_footer
-              character_limit={3000}
+              character_limit={description_max_char()}
               copy_id="#alert_data_description_text"
               copy_title="Copy supporting information to Clipboard"
               field={@form[:description_text]}
