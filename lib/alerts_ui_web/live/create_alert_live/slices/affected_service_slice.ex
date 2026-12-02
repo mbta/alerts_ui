@@ -228,10 +228,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
 
     ids_from_stop_names_and_ids = Enum.map(stop_names_and_ids, &safe_get_id/1)
 
-    # the green lines are an exception (as always) and their stops should not be filtered
-    any_routes_are_green? = Enum.any?(route_ids || [], &String.contains?(&1, "Green"))
-
-    if any_routes_are_green? or (Enum.empty?(available_stops) and Enum.any?(stop_names_and_ids)) do
+    # the green line is an exception (as always) and its stops should not be filtered
+    if route_ids == ["Green"] or (Enum.empty?(available_stops) and Enum.any?(stop_names_and_ids)) do
       changeset
     else
       stop_info =
