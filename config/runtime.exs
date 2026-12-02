@@ -39,14 +39,6 @@ get_translated_cause_effect_detail = fn ->
   end
 end
 
-get_bus_detours = fn ->
-  if System.get_env("SENTRY_ENV", "") == "prod" do
-    false
-  else
-    true
-  end
-end
-
 cond do
   config_env() == :test ->
     config :alerts_ui, AlertsUI.Repo, url: System.fetch_env!("DATABASE_URL_TEST")
@@ -58,7 +50,6 @@ cond do
       dev_api_url: "https://api-dev.mbtace.com",
       dev_api_key: "",
       translated_cause_effect_detail?: true,
-      show_new_bus_detours: true,
       s3_bucket_name: "fake-name",
       s3_bucket_prefix: "fake-prefix"
 
@@ -152,8 +143,7 @@ cond do
       git_sha: System.get_env("GIT_SHA", "none"),
       s3_bucket_name: System.get_env("S3_BUCKET_NAME", ""),
       s3_bucket_prefix: System.get_env("S3_BUCKET_PREFIX", ""),
-      translated_cause_effect_detail?: get_translated_cause_effect_detail.(),
-      show_new_bus_detours: get_bus_detours.()
+      translated_cause_effect_detail?: get_translated_cause_effect_detail.()
 
     config :mbta_v3_api,
       base_url: String.replace_trailing(System.fetch_env!("API_URL"), "/", ""),
@@ -194,8 +184,7 @@ cond do
       translated_cause_effect_detail?: true,
       trapeze_import?: false,
       s3_bucket_name: System.get_env("S3_BUCKET_NAME", ""),
-      s3_bucket_prefix: System.get_env("S3_BUCKET_PREFIX", ""),
-      show_new_bus_detours: true
+      s3_bucket_prefix: System.get_env("S3_BUCKET_PREFIX", "")
 
     config :sentry,
       # Prevents sentry reporting in local environments

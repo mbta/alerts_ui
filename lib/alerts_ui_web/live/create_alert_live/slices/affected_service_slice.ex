@@ -123,8 +123,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
       bus_detour? =
         AffectedServiceSlice.bus_detour?(
           form[:route_type].value,
-          form[:effect_name].value,
-          socket.assigns.show_new_bus_detours
+          form[:effect_name].value
         )
 
       socket =
@@ -823,10 +822,9 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     |> elem(0)
   end
 
-  @spec bus_detour?(integer(), binary(), boolean() | nil) :: boolean()
-  def bus_detour?(3, "detour", true), do: true
-
-  def bus_detour?(_, _, _), do: false
+  @spec bus_detour?(integer(), binary()) :: boolean()
+  def bus_detour?(3, "detour"), do: true
+  def bus_detour?(_, _), do: false
 
   def render(assigns) do
     form = assigns.form
@@ -834,8 +832,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     bus_detour? =
       bus_detour?(
         form[:route_type].value,
-        form[:effect_name].value,
-        assigns.show_new_bus_detours
+        form[:effect_name].value
       )
 
     single_route_effect? = humanize_effect_name(form) in get_single_route_effect_names()
