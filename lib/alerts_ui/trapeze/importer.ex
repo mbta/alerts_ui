@@ -114,32 +114,50 @@ defmodule AlertsUI.Trapeze.Importer do
   # why it's wrong, just that it is.
   @spec persist(map()) :: {:ok | :error, String.t()}
   def persist(alert_params) do
-    alerts = get_existing_alerts(alert_params) || [%Alert{}]
+    alerts = get_existing_alerts(alert_params)
+    alerts = if alerts == [], do: [%Alert{}], else: alerts
 
-    Enum.map(alerts, fn alert ->
-      case alert_change_state(alert, alert_params) do
-        :create ->
-          create(alert_params)
-          {:ok, "none -> open: CREATE"}
+    updated_status =
+      Enum.map(alerts, fn alert ->
+        alert_id = alert.alert_id
 
-        :ignore_already_closed ->
-          {:ok, "none -> closed: IGNORE already closed"}
+        case alert_change_state(alert, alert_params) do
+          :create ->
+            created_alert = create(alert_params)
+            {"none -> open: CREATE", created_alert.alert_id}
 
-        :ignore_no_change ->
-          {:ok, "open -> open: IGNORE open, no change"}
+          :ignore_already_closed ->
+            {"none -> closed: IGNORE already closed", alert_id}
 
-        :close ->
-          maybe_close(alert, alert_params)
+          :ignore_no_change ->
+            {"open -> open: IGNORE open, no change", alert_id}
 
-        :ignore_closed_manually ->
-          {:ok, "closed -> open: IGNORE closed manually"}
+          :close ->
+            {:ok, msg} = maybe_close(alert, alert_params)
+            {msg, alert_id}
 
-        :ignore_closed ->
-          {:ok, "closed -> closed: IGNORE closed, no change"}
-      end
-    end)
-    |> Enum.uniq()
-    |> List.first()
+          :ignore_closed_manually ->
+            {"closed -> open: IGNORE closed manually", alert_id}
+
+          :ignore_closed ->
+            {"closed -> closed: IGNORE closed, no change", alert_id}
+        end
+      end)
+      # Tack on the alert id(s) at the end of the message
+      |> Enum.reduce("", fn {msg, alert_id}, acc ->
+        cond do
+          is_nil(alert_id) && acc === "" ->
+            acc <> msg
+
+          acc === "" ->
+            acc <> msg <> ". Alert #{alert_id}"
+
+          true ->
+            acc <> ", #{alert_id}"
+        end
+      end)
+
+    {:ok, updated_status}
   rescue
     e -> {:error, "ERROR #{inspect(e)}"}
   end
@@ -177,7 +195,7 @@ defmodule AlertsUI.Trapeze.Importer do
        }),
        do: :ignore_closed
 
-  @spec create(AlertBuilder.alert_data_t()) :: any()
+  @spec create(AlertBuilder.alert_data_t()) :: %Alert{}
   defp create(alert_params) do
     alert_data_params =
       AlertBuilder.build_alert(alert_params, :ACCESS)
