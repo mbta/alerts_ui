@@ -121,41 +121,37 @@ defmodule AlertsUI.Trapeze.Importer do
       Enum.map(alerts, fn alert ->
         alert_id = alert.alert_id
 
-        case alert_change_state(alert, alert_params) do
-          :create ->
-            created_alert = create(alert_params)
-            {"none -> open: CREATE", created_alert.alert_id}
+        message =
+          case alert_change_state(alert, alert_params) do
+            :create ->
+              created_alert = create(alert_params)
+              ^alert_id = created_alert.alert_id
+              "none -> open: CREATE"
 
-          :ignore_already_closed ->
-            {"none -> closed: IGNORE already closed", alert_id}
+            :ignore_already_closed ->
+              "none -> closed: IGNORE already closed"
 
-          :ignore_no_change ->
-            {"open -> open: IGNORE open, no change", alert_id}
+            :ignore_no_change ->
+              "open -> open: IGNORE open, no change"
 
-          :close ->
-            {:ok, msg} = maybe_close(alert, alert_params)
-            {msg, alert_id}
+            :close ->
+              {:ok, msg} = maybe_close(alert, alert_params)
+              msg
 
-          :ignore_closed_manually ->
-            {"closed -> open: IGNORE closed manually", alert_id}
+            :ignore_closed_manually ->
+              "closed -> open: IGNORE closed manually"
 
-          :ignore_closed ->
-            {"closed -> closed: IGNORE closed, no change", alert_id}
+            :ignore_closed ->
+              "closed -> closed: IGNORE closed, no change"
+          end
+
+        if is_nil(alert_id) do
+          message
+        else
+          "Alert #{alert_id}: #{message}"
         end
       end)
-      # Tack on the alert id(s) at the end of the message
-      |> Enum.reduce("", fn {msg, alert_id}, acc ->
-        cond do
-          is_nil(alert_id) && acc === "" ->
-            acc <> msg
-
-          acc === "" ->
-            acc <> msg <> ". Alert #{alert_id}"
-
-          true ->
-            acc <> ", #{alert_id}"
-        end
-      end)
+      |> Enum.join(", ")
 
     {:ok, updated_status}
   rescue
