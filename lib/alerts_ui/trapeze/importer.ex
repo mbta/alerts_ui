@@ -83,7 +83,7 @@ defmodule AlertsUI.Trapeze.Importer do
     |> Enum.find({:ok, "finish"}, &(&1 != :ok))
   end
 
-  def get_existing_alert(alert_params) do
+  def get_existing_alerts(alert_params) do
     facility_ids = Map.get(alert_params, :facility_ids)
 
     facility_id =
@@ -93,7 +93,7 @@ defmodule AlertsUI.Trapeze.Importer do
         hd(facility_ids)
       end
 
-    Repo.one(
+    Repo.all(
       from a in Alert,
         where:
           a.work_order_id == ^alert_params.work_order_id or
@@ -106,7 +106,6 @@ defmodule AlertsUI.Trapeze.Importer do
                ) and
                is_nil(a.work_order_id)),
         order_by: [desc: a.active_period_start],
-        limit: 1,
         preload: [:informed_entity, :user]
     )
   end
@@ -115,28 +114,32 @@ defmodule AlertsUI.Trapeze.Importer do
   # why it's wrong, just that it is.
   @spec persist(map()) :: {:ok | :error, String.t()}
   def persist(alert_params) do
-    alert = get_existing_alert(alert_params) || %Alert{}
+    alerts = get_existing_alerts(alert_params) || [%Alert{}]
 
-    case alert_change_state(alert, alert_params) do
-      :create ->
-        create(alert_params)
-        {:ok, "none -> open: CREATE"}
+    Enum.map(alerts, fn alert ->
+      case alert_change_state(alert, alert_params) do
+        :create ->
+          create(alert_params)
+          {:ok, "none -> open: CREATE"}
 
-      :ignore_already_closed ->
-        {:ok, "none -> closed: IGNORE already closed"}
+        :ignore_already_closed ->
+          {:ok, "none -> closed: IGNORE already closed"}
 
-      :ignore_no_change ->
-        {:ok, "open -> open: IGNORE open, no change"}
+        :ignore_no_change ->
+          {:ok, "open -> open: IGNORE open, no change"}
 
-      :close ->
-        maybe_close(alert, alert_params)
+        :close ->
+          maybe_close(alert, alert_params)
 
-      :ignore_closed_manually ->
-        {:ok, "closed -> open: IGNORE closed manually"}
+        :ignore_closed_manually ->
+          {:ok, "closed -> open: IGNORE closed manually"}
 
-      :ignore_closed ->
-        {:ok, "closed -> closed: IGNORE closed, no change"}
-    end
+        :ignore_closed ->
+          {:ok, "closed -> closed: IGNORE closed, no change"}
+      end
+    end)
+    |> Enum.uniq()
+    |> List.first()
   rescue
     e -> {:error, "ERROR #{inspect(e)}"}
   end
