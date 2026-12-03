@@ -182,7 +182,12 @@ cond do
       dev_api_key: System.fetch_env!("DEV_API_KEY"),
       git_sha: System.get_env("GIT_SHA", "none"),
       translated_cause_effect_detail?: true,
-      trapeze_import?: false,
+      trapeze_sftp_host: System.get_env("TRAPEZE_SFTP_HOST", ""),
+      trapeze_sftp_port: System.get_env("TRAPEZE_SFTP_PORT", ""),
+      trapeze_sftp_user: System.get_env("TRAPEZE_SFTP_USER", ""),
+      trapeze_sftp_password: System.get_env("TRAPEZE_SFTP_PASSWORD", ""),
+      trapeze_sftp_filename: System.get_env("TRAPEZE_SFTP_FILENAME", ""),
+      trapeze_import?: true,
       s3_bucket_name: System.get_env("S3_BUCKET_NAME", ""),
       s3_bucket_prefix: System.get_env("S3_BUCKET_PREFIX", "")
 
