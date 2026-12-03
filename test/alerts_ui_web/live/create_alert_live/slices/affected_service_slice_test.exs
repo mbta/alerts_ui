@@ -1879,10 +1879,16 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
     end
 
     @tag :logged_in_user
-    test "stops get wiped out if a direction that doesn't include them is selected",
+    test "trips get wiped out if a direction that doesn't include them is selected",
          %{conn: conn} do
       with_mocks([
-        {RoutesRepo, [], [by_type: fn _ -> [@route] end]},
+        {RoutesRepo, [],
+         [
+           by_type: fn _ -> [@route] end,
+           get: fn _ -> @route end,
+           get: fn _, _ -> @route end,
+           by_stop: fn _, _ -> [@route] end
+         ]},
         {SchedulesRepo, [],
          [
            by_route_ids: fn _, _ ->
@@ -1892,75 +1898,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
          ]},
         {StopsRepo, [],
          [
-           by_route: fn
-             _, 0, _ -> [@stop]
-             _, 1, _ -> []
-           end,
-           by_trip: fn _ -> [@stop] end
-         ]}
-      ]) do
-        conn = put_resp_cookie(conn, "show_stop_ids", "true")
-        {:ok, view, _html} = live(conn, "/alerts/new")
-        view = get_to_submission_page(conn, view, "Commuter Rail", "Delay")
-        render_async(view)
-
-        view
-        |> element("form")
-        |> render_change(%{
-          "_target" => ["alert_data", "route_ids"],
-          "alert_data" => %{"route_ids" => ["CR-Worcester"]}
-        })
-
-        view
-        |> element("form")
-        |> render_change(%{
-          "_target" => ["alert_data", "stops_names_and_ids"],
-          "alert_data" => %{"stop_names_and_ids" => ["South Station|place-sstat"]}
-        })
-
-        render_async(view)
-
-        assert view |> element("#alert_data_stop_names_and_ids") |> render =~
-                 ~s(title="Stop ID place-sstat" selected="" value="South Station|place-sstat">South Station)
-
-        assert view |> element("#ids-viewer") |> render =~
-                 ~s(Selected stop ids: place-sstat)
-
-        view
-        |> element("form")
-        |> render_change(%{
-          "_target" => ["alert_data", "direction"],
-          "alert_data" => %{"direction" => "1"}
-        })
-
-        assert view |> element("#alert_data_stop_names_and_ids") |> render =~
-                 ~s(No result)
-
-        refute view |> element("#ids-viewer") |> render =~
-                 ~s(Selected stop ids: place-sstat)
-      end
-    end
-
-    @tag :logged_in_user
-    test "trips get wiped out if a direction that doesn't include them is selected",
-         %{conn: conn} do
-      with_mocks([
-        {RoutesRepo, [], [by_type: fn _ -> [@route] end]},
-        {SchedulesRepo, [],
-         [
-           by_route_ids: fn
-             _, [direction_id: 1, stop_sequences: _, date: _] -> []
-             _, _ -> [@schedule_3, @schedule_3]
-           end,
-           end_of_rating: fn -> Date.add(@todays_date, 7) end
-         ]},
-        {StopsRepo, [],
-         [
            by_route: fn _, _, _ -> [@stop] end,
+           by_route_type: fn _ -> [@stop] end,
+           all: fn _, _ -> [@stop] end,
            by_trip: fn _ -> [@stop] end
          ]}
       ]) do
-        conn = put_resp_cookie(conn, "show_stop_ids", "true")
         {:ok, view, _html} = live(conn, "/alerts/new")
         view = get_to_submission_page(conn, view, "Commuter Rail", "Delay")
         render_async(view)
@@ -1984,9 +1927,6 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
         assert view |> element("#alert_data_trip_ids") |> render =~
                  ~s(title="Trip ID trip-596" selected="" value="trip-596">596)
 
-        assert view |> element("#ids-viewer") |> render =~
-                 ~s(Selected trip ids: trip-596)
-
         view
         |> element("form")
         |> render_change(%{
@@ -1995,10 +1935,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
         })
 
         assert view |> element("#alert_data_trip_ids") |> render =~
-                 ~s(No results)
-
-        refute view |> element("#ids-viewer") |> render =~
-                 ~s(Selected trip ids: trip-596)
+                 ~s(title="Trip ID trip-596" value="trip-596">596)
       end
     end
 
@@ -2923,10 +2860,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
          ]},
         {StopsRepo, [],
          [
-           by_route: fn
-             _, 0, _ -> [@bus_stop]
-             _, 1, _ -> [@bus_stop]
-           end
+           by_route: fn _, _, _ -> [@bus_stop] end,
+           by_route_type: fn _ -> [@bus_stop] end
          ]},
         {SchedulesRepo, [], [by_route_ids: fn _, _ -> [] end]}
       ]) do
@@ -2957,14 +2892,14 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
         view
         |> element("form")
         |> render_change(%{
-          "alert_data" => %{"direction" => 0}
+          "alert_data" => %{"direction" => "0"}
         })
 
         open_review_modal(view)
-        html = view |> element("#alert_data_stop_names_and_ids_selector") |> render_async()
+        html = render_async(view)
 
-        assert html =~ "World Trade Center (outbound)"
-        refute html =~ "World Trade Center (inbound)"
+        assert html =~ ~r/Stops:.*World Trade Center \(outbound\)/s
+        refute html =~ ~r/Stops:.*World Trade Center \(inbound\)/s
       end
     end
 
@@ -3318,16 +3253,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
          ]},
         {StopsRepo, [],
          [
-           by_route: fn
-             _, 1, _ ->
-               [
-                 @connection_stop,
-                 @detour_stop,
-                 %Stop{id: "73", name: "Massachusetts Ave @ Sidney St"}
-               ]
-
-             _, _, _ ->
-               []
+           by_route: fn _, _, _ ->
+             [
+               @connection_stop,
+               @detour_stop,
+               %Stop{id: "73", name: "Massachusetts Ave @ Sidney St"}
+             ]
            end
          ]}
       ]) do
@@ -3414,10 +3345,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
          ]},
         {StopsRepo, [],
          [
-           by_route: fn
-             _, 0, _ -> [stop_zero, stop_one, stop_two, stop_three]
-             _, 1, _ -> []
-           end,
+           by_route: fn _, _, _ -> [stop_zero, stop_one, stop_two, stop_three] end,
            get_parent: fn
              "74612" -> stop_zero
              "74613" -> stop_one

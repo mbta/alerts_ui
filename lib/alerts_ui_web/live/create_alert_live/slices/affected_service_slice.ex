@@ -93,10 +93,9 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
 
     def transform(_service_data, changeset, params, socket) do
       changeset
-      |> AffectedServiceSlice.filter_stop_selections(socket)
-      |> AffectedServiceSlice.build_trip_information(socket)
       |> AffectedServiceSlice.apply_detour(socket, params)
       |> AffectedServiceSlice.transform_changeset(params)
+      |> AffectedServiceSlice.build_trip_information(socket)
     end
 
     def validate(_service_data, changeset, _params, socket) do
@@ -219,59 +218,9 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     end
   end
 
-  def filter_stop_selections(changeset, socket) do
-    available_stops = available_stops_from_socket(socket)
-    stop_names_and_ids = Changeset.get_field(changeset, :stop_names_and_ids) || []
-    direction = Changeset.get_field(changeset, :direction)
-
-    ids_from_stop_names_and_ids = Enum.map(stop_names_and_ids, &safe_get_id/1)
-
-    if Enum.empty?(available_stops) and Enum.any?(stop_names_and_ids) do
-      changeset
-    else
-      stop_info =
-        available_stops
-        |> Enum.filter(fn s ->
-          s.id in ids_from_stop_names_and_ids and
-            direction in [
-              nil,
-              "default",
-              s.direction_id,
-              Integer.to_string(s.direction_id)
-            ]
-        end)
-        |> Enum.map(& &1.id)
-
-      filtered_stop_names_and_ids =
-        Enum.filter(stop_names_and_ids, &(safe_get_id(&1) in stop_info))
-
-      changeset
-      |> Changeset.cast(
-        %{stop_names_and_ids: filtered_stop_names_and_ids},
-        [:stop_names_and_ids]
-      )
-    end
-  end
-
-  defp safe_get_id(name_and_id) do
-    if String.contains?(name_and_id, "|") do
-      [_name, id] = String.split(name_and_id, "|")
-      id
-    else
-      name_and_id
-    end
-  end
-
   defp available_schedules_from_socket(socket) do
     case Map.get(socket.assigns, :selections) do
       %Selections{available_schedules: schedules} -> schedules || []
-      _ -> []
-    end
-  end
-
-  defp available_stops_from_socket(socket) do
-    case Map.get(socket.assigns, :selections) do
-      %Selections{available_stops: stops} -> stops || []
       _ -> []
     end
   end
@@ -295,6 +244,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     |> clear_selections_on_change(params)
     |> ensure_stop_names_and_ids()
     |> ensure_trip_ids()
+    |> filter_stops_by_direction()
     |> split_stop_names_and_ids()
     |> ensure_modal_date()
   end
@@ -710,6 +660,26 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     end
   end
 
+  defp filter_stops_by_direction(changeset) do
+    marker =
+      case Changeset.get_field(changeset, :direction) do
+        "0" -> ~r/inbound/
+        "1" -> ~r/outbound/
+        _ -> ~r/\A\Z/
+      end
+
+    stop_names_and_ids =
+      changeset
+      |> Changeset.get_field(:stop_names_and_ids)
+      |> Enum.filter(&(!(&1 =~ marker)))
+
+    Changeset.cast(
+      changeset,
+      %{stop_names_and_ids: stop_names_and_ids},
+      [:stop_names_and_ids]
+    )
+  end
+
   defp split_stop_names_and_ids(changeset) do
     split_names_and_ids =
       Changeset.get_field(changeset, :stop_names_and_ids)
@@ -1049,7 +1019,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
           </li>
         </ul>
       </div>
-      <p :if={@show_stop_ids} id="ids-viewer">
+      <p :if={@show_stop_ids}>
         Selected stop ids: {(@form[:stop_ids].value || []) |> Enum.join(", ")} Selected route ids: {(@form[
                                                                                                        :route_ids
                                                                                                      ].value ||
