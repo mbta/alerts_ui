@@ -51,7 +51,8 @@ cond do
       dev_api_key: "",
       translated_cause_effect_detail?: true,
       s3_bucket_name: "fake-name",
-      s3_bucket_prefix: "fake-prefix"
+      s3_bucket_prefix: "fake-prefix",
+      sentry_env: System.get_env("SENTRY_ENV")
 
     config :mbta_v3_api,
       base_url: "https://api-dev.mbtace.com/",
@@ -143,7 +144,8 @@ cond do
       git_sha: System.get_env("GIT_SHA", "none"),
       s3_bucket_name: System.get_env("S3_BUCKET_NAME", ""),
       s3_bucket_prefix: System.get_env("S3_BUCKET_PREFIX", ""),
-      translated_cause_effect_detail?: get_translated_cause_effect_detail.()
+      translated_cause_effect_detail?: get_translated_cause_effect_detail.(),
+      sentry_env: System.get_env("SENTRY_ENV")
 
     config :mbta_v3_api,
       base_url: String.replace_trailing(System.fetch_env!("API_URL"), "/", ""),
@@ -184,7 +186,8 @@ cond do
       translated_cause_effect_detail?: true,
       trapeze_import?: false,
       s3_bucket_name: System.get_env("S3_BUCKET_NAME", ""),
-      s3_bucket_prefix: System.get_env("S3_BUCKET_PREFIX", "")
+      s3_bucket_prefix: System.get_env("S3_BUCKET_PREFIX", ""),
+      sentry_env: System.get_env("SENTRY_ENV")
 
     config :sentry,
       # Prevents sentry reporting in local environments
