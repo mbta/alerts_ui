@@ -18,6 +18,7 @@ config :alerts_ui,
   enhanced_sita_json_output_filename: "alerts_feed_enhanced_SITA.json",
   skate_file_path: "/detours/active.ndjson",
   skip_migrations: true,
+  sentry_env: System.get_env("SENTRY_ENV"),
   ## Environment level flags
   # Whether to use translated strings for `cause_detail` and `effect_detail`
   translated_cause_effect_detail?: false,
