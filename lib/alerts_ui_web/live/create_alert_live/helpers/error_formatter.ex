@@ -8,15 +8,13 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.ErrorFormatter do
   alias AlertsUIWeb.CreateAlertLive.Helpers.ServiceEffectCombinations
 
   @field_name_to_error_message %{
-    header_text: "Enter message text",
     single_route_id: "Select a route",
     route_ids: "Select route(s)",
     stop_ids: "Select stop(s)",
     trip_ids: "Select trip(s)",
     direction: "Select direction",
     single_facility_id: "Select a facility",
-    facility_ids: "Select facility",
-    accept_banner: "Check box to show you understand"
+    facility_ids: "Select facility"
   }
 
   @spec parse_field_errors(Ecto.Changeset.t() | list() | map()) :: Keyword.t()

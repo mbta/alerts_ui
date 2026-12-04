@@ -51,11 +51,15 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
     url: ""
   ]
 
+  def header_max_char, do: 255
+  def description_max_char, do: 3000
+
   defimpl Slice, for: __MODULE__ do
     import Ecto.Changeset
+
     alias AlertsUI.Models.Alert
     alias AlertsUIWeb.CreateAlertLive.Helpers.Validation
-    alias AlertsUIWeb.CreateAlertLive.Slices.AccessAffectedServiceSlice
+    alias AlertsUIWeb.CreateAlertLive.Slices.{AccessAffectedServiceSlice, AlertDetailsSlice}
     alias AlertsUIWeb.Helpers.DateTimeHelpers
     alias MBTAV3API.Stops.Stop
     alias Phoenix.LiveView.AsyncResult
@@ -63,7 +67,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
     @severity_options SeverityLevel.severity_tuples()
                       |> Enum.map(fn {desc, severity, _level} -> {desc, severity} end)
 
-    @required_fields %{header_text: "can't be blank"}
+    @required_fields %{header_text: "Enter message text"}
 
     @cdn_host "cdn.mbta.com"
 
@@ -154,6 +158,14 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
         changeset
         |> validate_url(get_field(changeset, :url))
         |> validate_image_fields(image_size, image_url)
+        |> validate_length(:header_text,
+          max: AlertDetailsSlice.header_max_char(),
+          message: "Main message character limit exceeded"
+        )
+        |> validate_length(:description_text,
+          max: AlertDetailsSlice.description_max_char(),
+          message: "Supporting information character limit exceeded"
+        )
 
       if socket.assigns.submitted? do
         changeset
@@ -518,22 +530,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
               field={@form[:header_text]}
               label="Main message"
               phx-debounce={120}
-              maxlength="255"
               id="header_input"
-              class={
-                [
-                  "w-full min-h-40 z-20 mt-3",
-                  if(String.length(@form[:header_text].value || "") >= 255,
-                    do: "!border-error border-b",
-                    else: "border-b-0"
-                  )
-                ]
-                |> Enum.join(" ")
-              }
+              class="w-full min-h-40 z-20 mt-3"
               value={@header_text}
             />
             <.textarea_footer
-              character_limit={255}
+              character_limit={header_max_char()}
               copy_id="#alert_data_header_text"
               copy_title="Copy main message to Clipboard"
               field={@form[:header_text]}
@@ -554,21 +556,11 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
               label="Supporting information"
               phx-debounce={120}
               id="description_input"
-              class={
-                [
-                  "w-full min-h-40 z-20 mt-3",
-                  if(String.length(@form[:description_text].value || "") >= 3000,
-                    do: "!border-error border-b",
-                    else: "border-b-0"
-                  )
-                ]
-                |> Enum.join(" ")
-              }
-              maxlength="3000"
+              class="w-full min-h-40 z-20 mt-3"
               value={@description_text}
             />
             <.textarea_footer
-              character_limit={3000}
+              character_limit={description_max_char()}
               copy_id="#alert_data_description_text"
               copy_title="Copy supporting information to Clipboard"
               field={@form[:description_text]}

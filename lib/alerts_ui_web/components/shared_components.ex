@@ -1413,7 +1413,7 @@ defmodule AlertsUIWeb.SharedComponents do
             disabled:bg-bg-elevation-3 ring-0 ring-border-focus
             focus:ring-1 focus:border-border-focus invalid:border-danger",
           @class,
-          @errors != [] && "border-danger focus:border-danger"
+          @errors != [] && "border-danger focus:outline-danger"
         ]}
         {@rest}
       ><%= @value %></textarea>
@@ -1446,7 +1446,7 @@ defmodule AlertsUIWeb.SharedComponents do
     assigns =
       assigns
       |> assign_new(:value, fn -> field.value end)
-      |> assign(:at_limit, String.length(field.value || "") >= assigns.character_limit)
+      |> assign(:at_limit, String.length(field.value || "") > assigns.character_limit)
       |> assign(:errors, Enum.map(field.errors, &CoreComponents.translate_error(&1)))
 
     ~H"""
@@ -1455,14 +1455,11 @@ defmodule AlertsUIWeb.SharedComponents do
       if(@errors != [], do: "border-danger")
     ]}>
       <.copy_button :if={@copy_id} title={@copy_title} copy_id={@copy_id} />
-      <div class={["text-text-secondary ml-auto", if(@at_limit, do: "!text-error")]}>
+      <div class={["text-text-secondary ml-auto", if(@at_limit, do: "!text-text-error")]}>
         {String.length(@value || "")}/{@character_limit}
-        <span :if={@at_limit} class="ml-1">
-          Character limit reached
-        </span>
       </div>
     </div>
-    <.input_error :for={msg <- @errors} class="ml-1 relative">{msg}</.input_error>
+    <.input_error :for={msg <- @errors} class="mt-2 ml-1 relative">{msg}</.input_error>
     """
   end
 

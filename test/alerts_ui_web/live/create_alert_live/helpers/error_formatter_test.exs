@@ -22,12 +22,13 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.ErrorFormatterTest do
 
       result = ErrorFormatter.parse_field_errors(changeset)
 
-      assert result == [header_text: {"Enter message text", []}]
+      assert result == [header_text: {"is required", []}]
     end
 
     test "puts errors for fields in correct format from error map" do
       errors = %{
-        header_text: ["is required", "error_2"],
+        direction: ["is required", "error_2"],
+        header_text: ["Enter message text"],
         informed_entity: ["should have at least 1 item(s)", "can't be blank"],
         other_field: ["error_1", "error_2"]
       }

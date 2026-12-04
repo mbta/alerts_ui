@@ -151,7 +151,6 @@ defmodule AlertsUIWeb.CreateAlertLive.AlertData do
     field :url, :string, default: ""
 
     # delivery
-    field :accept_banner, :boolean, default: false
     field :banner_sync_toggle, :boolean, default: true
     field :banner_text, :string
     field :notification_toggle, :boolean
@@ -220,7 +219,6 @@ defmodule AlertsUIWeb.CreateAlertLive.AlertData do
           severity: integer(),
           url: String.t() | nil,
           # delivery
-          accept_banner: boolean(),
           banner_sync_toggle: boolean(),
           banner_text: String.t(),
           notification_toggle: boolean() | nil,

@@ -140,48 +140,6 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.DeliverySliceTest do
     end
 
     @tag :logged_in_user
-    test "cannot submit banner text without accept banner checkbox", %{conn: conn} do
-      with_mocks([
-        {RoutesRepo, [], [by_type: fn _ -> [@route] end]},
-        {StopsRepo, [],
-         [
-           by_route: fn _, _, _ -> [@stop] end,
-           get_parent: fn _ -> %{id: @stop.id} end
-         ]},
-        {SchedulesRepo, [], [by_route_ids: fn _route_ids, _opts -> [] end]}
-      ]) do
-        {:ok, view, _html} = live(conn, "/alerts/new")
-        view = get_to_submission_page(conn, view, "Subway", "Delay")
-
-        render_async(view, 1000)
-
-        view
-        |> element("form")
-        |> render_change(%{
-          alert_data: %{banner_sync_toggle: true, view_banner: true}
-        })
-
-        view
-        |> element("button#review", "Review and submit")
-        |> render_click()
-
-        assert view |> render_async() =~ ~s(Check box to show you understand)
-
-        view
-        |> element("form")
-        |> render_change(%{
-          alert_data: %{accept_banner: true}
-        })
-
-        view
-        |> element("button#review", "Review and submit")
-        |> render_click()
-
-        refute view |> render_async() =~ ~s(Check box to show you understand)
-      end
-    end
-
-    @tag :logged_in_user
     test "banner text does not secretly get filled in when unselecting email box", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/alerts/new")
       view = get_to_submission_page(conn, view, "Bus", "Detour")
@@ -203,7 +161,67 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.DeliverySliceTest do
       |> render_click()
 
       refute view
-             |> render() =~ ~s(Check box to show you understand)
+             |> render() =~ ~s(This will post a high priority alert banner)
+    end
+
+    @tag :logged_in_user
+    test "shows error if banner text exceeds 4000 characters", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Ferry", "Delay")
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "banner_text" => String.duplicate("a", 4000),
+          "banner_sync_toggle" => false,
+          "view_banner" => true
+        }
+      })
+
+      html = render_async(view, 1000)
+      assert html =~ ~s(4000/4000)
+      refute html =~ ~s(Banner text character limit exceeded)
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "banner_text" => String.duplicate("a", 4001)
+        }
+      })
+
+      html = render_async(view)
+      assert html =~ ~s(4001/4000)
+      assert html =~ ~s(Banner text character limit exceeded)
+    end
+
+    @tag :logged_in_user
+    test "shows flash error if text fields exceed limit", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Ferry", "Delay")
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "banner_text" => String.duplicate("a", 4001),
+          "banner_sync_toggle" => false,
+          "view_banner" => true
+        }
+      })
+
+      render_async(view, 1000)
+      open_review_modal(view)
+
+      render_async(view)
+
+      flash =
+        view
+        |> element("#flash")
+        |> render()
+
+      assert flash =~ ~s(Banner text character limit exceeded)
     end
 
     @tag :logged_in_user
