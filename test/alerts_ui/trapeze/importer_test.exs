@@ -393,7 +393,7 @@ defmodule AlertsUI.Trapeze.ImporterTest do
 
       alert = Repo.reload!(existing_alert)
       refute is_nil(alert.closed_timestamp)
-      assert result == {:ok, "Alert 123 open -> closed: CLOSE"}
+      assert result == {:ok, "Alert 123: open -> closed: CLOSE"}
     end
 
     test "2 alerts for this facility exist and can close automatically, but one was created manually- close both" do
