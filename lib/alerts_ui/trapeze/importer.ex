@@ -118,10 +118,9 @@ defmodule AlertsUI.Trapeze.Importer do
     alerts = if alerts == [], do: [%Alert{}], else: alerts
 
     updated_status =
-      Enum.map(alerts, fn alert ->
+      Enum.map_join(alerts, ", ", fn alert ->
         maybe_update_alert_state(alert, alert_params)
       end)
-      |> Enum.join(", ")
 
     {:ok, updated_status}
   rescue
