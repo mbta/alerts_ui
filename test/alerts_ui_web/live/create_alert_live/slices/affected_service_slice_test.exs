@@ -1473,6 +1473,34 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
     end
 
     @tag :logged_in_user
+    test "hides 'All Trips' option for Cancellation alerts",
+         %{conn: conn} do
+      with_mocks([
+        {RoutesRepo, [], [by_type: fn _ -> [@route] end, get: fn _, _ -> @route end]},
+        {SchedulesRepo, [],
+         [
+           by_route_ids: fn _, _ -> [@schedule_future, @schedule_future] end,
+           end_of_rating: fn -> Date.add(@todays_date, 1) end
+         ]}
+      ]) do
+        {:ok, view, _html} = live(conn, "/alerts/new")
+        view = get_to_submission_page(conn, view, "Commuter Rail", "Cancellation")
+        render_async(view)
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "_target" => ["alert_data", "route_ids"],
+          "alert_data" => %{"route_ids" => [@subway_route.id]}
+        })
+
+        render_async(view)
+
+        refute has_element?(view, "option", "Trips")
+      end
+    end
+
+    @tag :logged_in_user
     test "renders with 'All Future Trips' selected while editing an existing commuter rail alert",
          %{conn: conn} do
       alert_params =
@@ -2114,11 +2142,6 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
              [@schedule_future, @schedule_future, @schedule_3, @schedule_3]
            end,
            end_of_rating: fn -> Date.add(@todays_date, 7) end
-         ]},
-        {StopsRepo, [],
-         [
-           by_route: fn _, _, _ -> [@stop] end,
-           by_route_type: fn _ -> [@stop] end
          ]},
         {RoutePatternsRepo, [],
          [
