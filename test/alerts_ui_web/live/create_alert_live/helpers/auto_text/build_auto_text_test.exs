@@ -133,12 +133,13 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.AutoText.BuildAutoTextTest do
 
   describe "severity_name/1" do
     test "when severity is nil" do
-      assert BuildAutoText.severity_name(%{severity: nil}) == ""
+      assert BuildAutoText.severity_name(%{severity: nil, route_type: 2, effect_name: "delay"}) ==
+               ""
     end
 
     test "returns severity description for severity integer" do
       expected = "about 10 minutes"
-      actual = BuildAutoText.severity_name(%{severity: 3})
+      actual = BuildAutoText.severity_name(%{severity: 3, route_type: 1, effect_name: "detour"})
       assert expected == actual
     end
   end
