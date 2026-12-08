@@ -93,8 +93,9 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
 
     def transform(details_data, changeset, params, socket) do
       effect_name = EffectHelper.effect_from_url_name(details_data.effect_name || "")
+      severity_options = Map.get(socket.assigns, :severity_options)
 
-      severity = get_severity(details_data, effect_name)
+      severity = get_severity(details_data, effect_name, severity_options)
       cause_detail = get_cause_detail(details_data, effect_name)
 
       # checking for a nil target prevents autotext from changing when the user hasn't actually selected
@@ -217,7 +218,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
       Map.put(details_data, :cause_detail, new_cause_detail)
     end
 
-    defp get_severity(%{severity: nil, route_type: route_type}, effect_name) do
+    defp get_severity(%{severity: nil, route_type: route_type}, effect_name, _options) do
       GetKeyForModeEffect.get_value_of_key(
         :default_severity,
         route_type,
@@ -225,7 +226,21 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
       )
     end
 
-    defp get_severity(%{severity: severity}, _effect_name), do: severity
+    defp get_severity(%{severity: severity}, _effect_name, nil), do: severity
+
+    # Because we have multiple severity lists, if our saved severity does not show up in the list
+    # we should choose the closest one to it
+    defp get_severity(%{severity: severity}, _effect_name, options) do
+      selected = Enum.find(options, fn {_, num} -> num == severity end)
+      {_, lowest} = options |> List.first()
+      {_, highest} = options |> List.last()
+
+      cond do
+        !is_nil(selected) -> severity
+        severity < lowest -> lowest
+        severity > highest -> highest
+      end
+    end
 
     defp get_cause_detail(%{cause_detail: nil, route_type: route_type}, effect_name) do
       GetKeyForModeEffect.get_value_of_key(

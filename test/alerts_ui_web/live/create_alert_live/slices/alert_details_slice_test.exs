@@ -317,7 +317,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
   end
 
   @tag :logged_in_user
-  test "CR delay invalid severity resolves to default", %{conn: conn} do
+  test "CR delay with invalid saved severity levels resolve to closest one", %{conn: conn} do
     with_mocks([
       {RoutesRepo, [],
        [
@@ -333,7 +333,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
          get_parent: fn _ -> %{} end,
          all: fn _, _ -> [] end
        ]},
-      {RoutePatternsRepo, [], [by_route_id: fn _route_id, _opts -> [] end]}
+      {RoutePatternsRepo, [], [by_route_id: fn _route_id, _opts -> [] end]},
+      {SchedulesRepo, [],
+       [
+         end_of_rating: fn -> Date.utc_today() end,
+         by_route_ids: fn _route_ids, _opts -> [] end
+       ]}
     ]) do
       ie =
         build(:informed_entity, %{
@@ -344,7 +349,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
           trip: nil
         })
 
-      alert_params =
+      alert_params_1 =
         build(
           :alert_map,
           %{
@@ -354,15 +359,39 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
             effect: :OTHER_EFFECT,
             effect_detail: "DELAY",
             original_route_selections: ["#{@route.name}|#{@route.id}"],
-            severity: 1
+            severity: 1,
+            primary_service_type: "2"
           }
         )
 
-      {:ok, _} = Alerts.create_or_update_alert(alert_params, build(:user))
+      alert_params_2 =
+        build(
+          :alert_map,
+          %{
+            alert_id: "234",
+            service_effect_text: "operating High Priority",
+            informed_entity: [Map.from_struct(ie)],
+            effect: :OTHER_EFFECT,
+            effect_detail: "DELAY",
+            original_route_selections: ["#{@route.name}|#{@route.id}"],
+            severity: 10,
+            primary_service_type: "2"
+          }
+        )
+
+      {:ok, _} = Alerts.create_or_update_alert(alert_params_1, build(:user))
+      {:ok, _} = Alerts.create_or_update_alert(alert_params_2, build(:user))
       {:ok, view, _html} = live(conn, "/alerts/edit/123")
+      render_async(view)
 
       assert view |> element("#alert_data_severity") |> render =~
-               ~s(selected="" value="3">about 5 - 15 minutes)
+               ~s(selected="" value="4">5 - 15 minutes)
+
+      {:ok, view, _html} = live(conn, "/alerts/edit/234")
+      render_async(view)
+
+      assert view |> element("#alert_data_severity") |> render =~
+               ~s(selected="" value="9">more than 1 hour)
     end
   end
 
@@ -1216,7 +1245,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
         assert view
                |> element("#alert_data_header_text")
                |> render_async() =~
-                 "Framingham/Worcester Line Train 595 (#{DateTimeFormatters.friendly_time(@schedule.departure_time)} from South Station) is operating about 15 minutes behind schedule between Courthouse and South Station due to ice in harbor."
+                 "Framingham/Worcester Line Train 595 (#{DateTimeFormatters.friendly_time(@schedule.departure_time)} from South Station) is operating 5 - 15 minutes behind schedule between Courthouse and South Station due to ice in harbor."
 
         assert view
                |> element("#alert_data_description_text")
