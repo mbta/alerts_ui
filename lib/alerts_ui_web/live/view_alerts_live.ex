@@ -499,9 +499,19 @@ defmodule AlertsUIWeb.ViewAlertsLive do
       filters
       |> Enum.map(fn
         {_, ""} -> nil
-        {k, v} -> %{"field" => k, "value" => v}
+        {k, v} -> %{"field" => k, "value" => sanitize_input(v)}
       end)
       |> Enum.filter(&(&1 != nil))
+
+  defp sanitize_input(input) when is_list(input) do
+    Enum.map(input, &sanitize_input/1)
+  end
+
+  defp sanitize_input(input) when is_binary(input) do
+    String.replace(input, ["\\", "*", "--", ";"], "")
+  end
+
+  defp sanitize_input(input), do: input
 
   defp current_order_param(flop),
     do:
