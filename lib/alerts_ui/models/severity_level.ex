@@ -194,7 +194,7 @@ defmodule AlertsUI.Models.SeverityLevel do
 
   """
   def get_severity_tuple(code, route_type, effect_name) do
-    is_cr_delay? = route_type == 2 && effect_name in ["delay", "Delay"]
+    is_cr_delay? = route_type in [2, "2"] && effect_name in ["delay", "Delay"]
 
     # Try to use the CR specific tuples, but if they don't match, then fall back to the defaults
     (is_cr_delay? && find_severity_tuple_from_code(code, cr_delay_severity_tuples())) ||
