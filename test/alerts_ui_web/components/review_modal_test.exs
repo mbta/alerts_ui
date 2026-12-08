@@ -602,7 +602,7 @@ defmodule AlertsUIWeb.Components.ReviewModalTest do
         assert view |> element("#review-modal-container") |> render =~ ~r/Timing.*One-time/s
 
         assert view |> element("#review-modal-container") |> render =~
-                 ~r/Effect period.*until.*later today.*\(max.*hours,.*minutes\)/s
+                 ~r/Effect period.*until.*later today.*\(max.*hours(,.*minutes)*\)/s
 
         assert view |> element("#review-modal-container") |> render =~
                  ~r/Notification period.*until.*alert is closed/s

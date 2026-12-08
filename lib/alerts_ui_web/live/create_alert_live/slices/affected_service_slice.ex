@@ -262,6 +262,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
       changeset
       |> validate_min_stops()
       |> validate_stops_selected()
+      |> validate_trips_selected()
     end
   end
 
@@ -301,6 +302,15 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     end
   end
 
+  # Some effects (i.e. Cancellation) must have trips selected and cannot be 'All Trips'
+  defp validate_trips_selected(changeset) do
+    if allow_selecting_all_trips?(changeset) do
+      changeset
+    else
+      always_validate_required(changeset, :trip_ids, "Select trip(s)")
+    end
+  end
+
   defp parse_route_effect_from_changeset(changeset) do
     route_type = Changeset.get_field(changeset, :route_type)
     effect_name = Changeset.get_field(changeset, :effect_name)
@@ -313,6 +323,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     {route_type, effect_name} = parse_route_effect_from_changeset(changeset)
 
     GetKeyForModeEffect.get_value_of_key(:allow_all_stops?, route_type, effect_name)
+  end
+
+  def allow_selecting_all_trips?(changeset) do
+    {route_type, effect_name} = parse_route_effect_from_changeset(changeset)
+
+    GetKeyForModeEffect.get_value_of_key(:allow_all_trips?, route_type, effect_name)
   end
 
   @route_fields ["route_ids", "single_route_id"]
@@ -422,11 +438,9 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
       available_routes = CreateAlertHelpers.get_routes(all_route_types)
 
       available_stops =
-        CreateAlertHelpers.get_stops(
-          route_ids,
-          route_type,
-          direction
-        )
+        if show_stops_input?(combination),
+          do: CreateAlertHelpers.get_stops(route_ids, route_type, direction),
+          else: []
 
       available_schedules =
         if show_trips_input?(combination),
@@ -808,6 +822,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     disable_stop_input? =
       disable_stop_input?(form[:route_ids].value, skate_id_selected?)
 
+    disable_trip_input? = disable_trip_input?(form[:route_ids].value)
+
     route_field =
       if single_route_effect?, do: form[:single_route_id], else: form[:route_ids]
 
@@ -828,6 +844,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
         route_field: route_field,
         detours_loading?: !is_nil(assigns.skate_detours.loading),
         disable_stop_input?: disable_stop_input?,
+        disable_trip_input?: disable_trip_input?,
         bus_detour?: bus_detour?,
         skate_detour_options: skate_detour_options,
         skate_id_selected?: skate_id_selected?
@@ -918,11 +935,17 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
             loads_based_on={[@route_field.id, @form[:direction].id]}
             no_results={
               Enum.empty?(@selections.trip_id_options) &&
-                !disable_trip_input?(@form[:route_ids].value)
+                !@disable_trip_input?
             }
             class="min-w-full h-full"
-            disabled={disable_trip_input?(@form[:route_ids].value)}
-            prompt={if disable_trip_input?(@form[:route_ids].value), do: nil, else: "All Trips"}
+            disabled={@disable_trip_input?}
+            prompt={
+              cond do
+                @disable_trip_input? -> nil
+                !AffectedServiceSlice.allow_selecting_all_trips?(@form.source) -> nil
+                true -> "All Trips"
+              end
+            }
           />
         </div>
         <div :if={@bus_detour?} class="flex flex-col justify-start w-full md:w-[30%]">

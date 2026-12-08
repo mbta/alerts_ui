@@ -118,7 +118,7 @@ test.describe("create alert form interactions", () => {
   // Test case for https://app.asana.com/1/15492006741476/project/1167196461144361/task/1216277744230058?focus=true
   test("Prediction suppression and review modals cooperate", async ({ page }) => {
     const create = new CreateAlertPage(page);
-    await create.gotoEffect("ferry", "cancellation")
+    await create.gotoEffect("ferry", "shuttle")
     await create.selectRoute("East Boston Ferry")
     await create.reviewAndSubmit()
     await create.predictionSuppressionModal().getByRole('button', { name: 'Yes, continue' }).click();

@@ -19,7 +19,8 @@ defmodule AlertsUI.Models.ModeEffectStruct do
     :path_name,
     send_push_notification_on_create: true,
     min_stops: 1,
-    allow_all_stops?: true
+    allow_all_stops?: true,
+    allow_all_trips?: true
   ]
 
   @type t :: %{
@@ -31,7 +32,8 @@ defmodule AlertsUI.Models.ModeEffectStruct do
           prediction_suppression_warning: boolean(),
           path_name: String.t(),
           min_stops: integer(),
-          allow_all_stops?: boolean()
+          allow_all_stops?: boolean(),
+          allow_all_trips?: boolean()
         }
 end
 
@@ -155,8 +157,9 @@ defmodule AlertsUI.Configs.ModeEffect do
         default_severity: 5,
         send_push_notification_on_create: true,
         send_push_notification_on_edit: true,
-        prediction_suppression_warning: true,
-        path_name: "cancellation"
+        prediction_suppression_warning: false,
+        path_name: "cancellation",
+        allow_all_trips?: false
       },
       "Delay" => %ModeEffectStruct{
         combination: :RDTS,
@@ -369,8 +372,9 @@ defmodule AlertsUI.Configs.ModeEffect do
         default_severity: 5,
         send_push_notification_on_create: true,
         send_push_notification_on_edit: false,
-        prediction_suppression_warning: true,
-        path_name: "cancellation"
+        prediction_suppression_warning: false,
+        path_name: "cancellation",
+        allow_all_trips?: false
       },
       "Delay" => %ModeEffectStruct{
         combination: :RDTS,
