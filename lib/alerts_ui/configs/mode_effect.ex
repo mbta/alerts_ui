@@ -157,7 +157,7 @@ defmodule AlertsUI.Configs.ModeEffect do
         default_severity: 5,
         send_push_notification_on_create: true,
         send_push_notification_on_edit: true,
-        prediction_suppression_warning: true,
+        prediction_suppression_warning: false,
         path_name: "cancellation",
         allow_all_trips?: false
       },
@@ -372,7 +372,7 @@ defmodule AlertsUI.Configs.ModeEffect do
         default_severity: 5,
         send_push_notification_on_create: true,
         send_push_notification_on_edit: false,
-        prediction_suppression_warning: true,
+        prediction_suppression_warning: false,
         path_name: "cancellation",
         allow_all_trips?: false
       },
