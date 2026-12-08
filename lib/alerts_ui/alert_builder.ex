@@ -172,7 +172,10 @@ defmodule AlertsUI.AlertBuilder do
     severity_level =
       alert_data
       |> Map.get(:severity)
-      |> SeverityLevel.severity_level_by_severity()
+      |> SeverityLevel.severity_level_by_severity(
+        Map.get(alert_data, :route_type),
+        Map.get(alert_data, :effect_name)
+      )
 
     %{severity_level: severity_level}
   end

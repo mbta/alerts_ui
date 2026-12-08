@@ -292,6 +292,78 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
       assert view
              |> render() =~ ~s(about 30 minutes)
     end
+
+    @tag :logged_in_user
+    test "default list of severities renders", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Bus", "Delay")
+      severity_selector = element(view, "#alert_data_severity") |> render
+      severity_selector =~ "about 10 minutes"
+
+      autotext = element(view, "#alert_data_header_text") |> render
+      autotext =~ "operating about 10 minutes behind schedule."
+    end
+
+    @tag :logged_in_user
+    test "CR delay gets its own list of severities", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Commuter Rail", "Delay")
+      severity_selector = element(view, "#alert_data_severity") |> render
+      severity_selector =~ "about 5 - 15 minutes"
+
+      autotext = element(view, "#alert_data_header_text") |> render
+      autotext =~ "operating about 5 - 15 minutes behind schedule."
+    end
+  end
+
+  @tag :logged_in_user
+  test "CR delay invalid severity resolves to default", %{conn: conn} do
+    with_mocks([
+      {RoutesRepo, [],
+       [
+         by_stop: fn _route_id -> [@route] end,
+         by_type: fn _types -> [@route] end,
+         get: fn _ -> @route end,
+         get: fn _, _ -> @route end
+       ]},
+      {StopsRepo, [],
+       [
+         by_route_type: fn _route_type, _ -> [] end,
+         by_route: fn _, _, _ -> [] end,
+         get_parent: fn _ -> %{} end,
+         all: fn _, _ -> [] end
+       ]},
+      {RoutePatternsRepo, [], [by_route_id: fn _route_id, _opts -> [] end]}
+    ]) do
+      ie =
+        build(:informed_entity, %{
+          route_id: @route.id,
+          route_type: @route.type,
+          activities: [:BOARD],
+          direction_id: nil,
+          trip: nil
+        })
+
+      alert_params =
+        build(
+          :alert_map,
+          %{
+            alert_id: "123",
+            service_effect_text: "operating about 10 minutes behind schedule",
+            informed_entity: [Map.from_struct(ie)],
+            effect: :OTHER_EFFECT,
+            effect_detail: "DELAY",
+            original_route_selections: ["#{@route.name}|#{@route.id}"],
+            severity: 1
+          }
+        )
+
+      {:ok, _} = Alerts.create_or_update_alert(alert_params, build(:user))
+      {:ok, view, _html} = live(conn, "/alerts/edit/123")
+
+      assert view |> element("#alert_data_severity") |> render =~
+               ~s(selected="" value="3">about 5 - 15 minutes)
+    end
   end
 
   describe "cause detail" do

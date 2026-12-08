@@ -64,9 +64,6 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
     alias MBTAV3API.Stops.Stop
     alias Phoenix.LiveView.AsyncResult
 
-    @severity_options SeverityLevel.severity_tuples()
-                      |> Enum.map(fn {desc, severity, _level} -> {desc, severity} end)
-
     @required_fields %{header_text: "Enter message text"}
 
     @cdn_host "cdn.mbta.com"
@@ -185,13 +182,17 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
           form_data.combination
         )
 
+      severity_options =
+        SeverityLevel.severity_tuples(form_data.route_type, form_data.effect_name)
+        |> Enum.map(fn {desc, severity, _level} -> {desc, severity} end)
+
       image_url = form_data.image_url
       image_size = get_image_size(image_url)
       image_path = get_image_path(image_url)
 
       assign(socket, %{
         cause_options: cause_options,
-        severity_options: @severity_options,
+        severity_options: severity_options,
         image_size: image_size,
         image_path: image_path
       })

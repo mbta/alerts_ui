@@ -161,7 +161,7 @@ defmodule AlertsUI.Configs.ModeEffect do
       "Delay" => %ModeEffectStruct{
         combination: :RDTS,
         default_cause: nil,
-        default_severity: 3,
+        default_severity: 4,
         send_push_notification_on_create: true,
         send_push_notification_on_edit: true,
         prediction_suppression_warning: false,

@@ -131,8 +131,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.AutoText.BuildAutoText do
   @spec severity_name(__MODULE__.t()) :: String.t()
   def severity_name(%{severity: nil}), do: ""
 
-  def severity_name(%{severity: severity}) do
-    SeverityLevel.severity_description_by_severity(severity)
+  def severity_name(%{severity: severity, route_type: route_type, effect_name: effect_name}) do
+    SeverityLevel.severity_description_by_severity(severity, route_type, effect_name)
   end
 
   # impacted modes/ route types
