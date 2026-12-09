@@ -615,8 +615,10 @@ defmodule AlertsUIWeb.CreateAlertLive do
 
     pending_route_ids = Map.get(new_selections, :pending_auto_select_route_ids)
 
-    socket = translate_stop_names_and_ids(socket, new_selections)
-    socket = scroll_stop_list(socket, socket.assigns.first_async_load)
+    socket =
+      translate_stop_names_and_ids(socket, new_selections)
+      |> scroll_stop_list(socket.assigns.first_async_load)
+      |> clear_invalid_stops(new_selections)
 
     # Always override route_ids — no guard for pre-existing selections; see design spec.
     socket =
@@ -642,6 +644,46 @@ defmodule AlertsUIWeb.CreateAlertLive do
       _ -> {:noreply, socket}
     end
   end
+
+  # Handles the case where a stop might be valid in one direction, but invalid in another
+  # If we switch to the direction where it is invalid, then we clear out those stops from the selection
+  defp clear_invalid_stops(socket, %{available_stops: available_stops}) do
+    form = socket.assigns.form
+    stop_ids = form[:stop_ids].value |> MapSet.new()
+    available_stop_ids = Enum.map(available_stops, fn stop -> stop.id end) |> MapSet.new()
+
+    if MapSet.subset?(stop_ids, available_stop_ids) do
+      socket
+    else
+      stop_names_and_ids = form[:stop_names_and_ids].value
+      invalid_stop_ids = MapSet.difference(stop_ids, available_stop_ids)
+
+      valid_stop_names_and_ids =
+        stop_names_and_ids
+        |> Enum.filter(fn s ->
+          [_, id] = String.split(s, "|")
+          id not in invalid_stop_ids
+        end)
+
+      valid_stop_ids = MapSet.difference(stop_ids, invalid_stop_ids) |> MapSet.to_list()
+
+      updated_source =
+        change(
+          form.source,
+          %{
+            stop_ids: valid_stop_ids,
+            stop_names_and_ids: valid_stop_names_and_ids
+          }
+        )
+
+      socket
+      |> assign(%{
+        form: Phoenix.Component.to_form(updated_source)
+      })
+    end
+  end
+
+  defp clear_invalid_stops(socket, _), do: socket
 
   def scroll_stop_list(%{assigns: %{form: form}} = socket, true) do
     # scrolls to pre-selected stop if editing
