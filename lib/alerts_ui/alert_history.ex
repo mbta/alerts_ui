@@ -44,7 +44,8 @@ defmodule AlertsUI.AlertHistory do
     :set_as_website_banner,
     :website_banner_text,
     :reminders,
-    :source_id
+    :source_id,
+    :primary_service_type
   ]
 
   defstruct @history_keys
@@ -84,7 +85,8 @@ defmodule AlertsUI.AlertHistory do
           set_as_website_banner: String.t() | nil,
           website_banner_text: String.t() | nil,
           reminders: String.t() | nil,
-          source_id: String.t() | nil
+          source_id: String.t() | nil,
+          primary_service_type: integer() | nil
         }
 
   @with_seconds "%M:%S"
@@ -140,7 +142,8 @@ defmodule AlertsUI.AlertHistory do
       set_as_website_banner: alert_map |> set_as_website_banner(),
       website_banner_text: alert_map |> website_banner_text(),
       reminders: alert_map |> reminders(),
-      source_id: alert_map |> source_id()
+      source_id: alert_map |> source_id(),
+      primary_service_type: alert_map |> primary_service_type()
     }
   end
 
@@ -198,6 +201,10 @@ defmodule AlertsUI.AlertHistory do
 
   defp effect_name(map) do
     Map.get(map, :effect_name)
+  end
+
+  defp primary_service_type(map) do
+    Map.get(map, :primary_service_type)
   end
 
   defp effect(map) do
@@ -277,7 +284,11 @@ defmodule AlertsUI.AlertHistory do
   end
 
   defp severity_name(map) do
-    SeverityLevel.severity_description_by_severity(Map.get(map, :severity))
+    SeverityLevel.severity_description_by_severity(
+      Map.get(map, :severity),
+      Map.get(map, :primary_service_type),
+      Map.get(map, :effect_name)
+    )
   end
 
   defp main_message(map) do

@@ -289,10 +289,17 @@ defmodule AlertsUIWeb.ReviewModal do
             <p class="font-bold pb-1">Severity</p>
             <p class="pb-1">
               {@alert_data.severity
-              |> SeverityLevel.severity_description_by_severity()
+              |> SeverityLevel.severity_description_by_severity(
+                @alert_data.route_type,
+                @alert_data.effect_name
+              )
               |> String.capitalize()}
               <span class="text-text-secondary">
-                {SeverityLevel.severity_string_by_severity(@alert_data.severity)}
+                {SeverityLevel.severity_string_by_severity(
+                  @alert_data.severity,
+                  @alert_data.route_type,
+                  @alert_data.effect_name
+                )}
               </span>
             </p>
 

@@ -292,6 +292,107 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
       assert view
              |> render() =~ ~s(about 30 minutes)
     end
+
+    @tag :logged_in_user
+    test "default list of severities renders", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Bus", "Delay")
+      severity_selector = element(view, "#alert_data_severity") |> render
+      severity_selector =~ "about 10 minutes"
+
+      autotext = element(view, "#alert_data_header_text") |> render
+      autotext =~ "operating about 10 minutes behind schedule."
+    end
+
+    @tag :logged_in_user
+    test "CR delay gets its own list of severities", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Commuter Rail", "Delay")
+      severity_selector = element(view, "#alert_data_severity") |> render
+      severity_selector =~ "about 5 - 15 minutes"
+
+      autotext = element(view, "#alert_data_header_text") |> render
+      autotext =~ "operating about 5 - 15 minutes behind schedule."
+    end
+  end
+
+  @tag :logged_in_user
+  test "CR delay with invalid saved severity levels resolve to closest one", %{conn: conn} do
+    with_mocks([
+      {RoutesRepo, [],
+       [
+         by_stop: fn _route_id -> [@route] end,
+         by_type: fn _types -> [@route] end,
+         get: fn _ -> @route end,
+         get: fn _, _ -> @route end
+       ]},
+      {StopsRepo, [],
+       [
+         by_route_type: fn _route_type, _ -> [] end,
+         by_route: fn _, _, _ -> [] end,
+         get_parent: fn _ -> %{} end,
+         all: fn _, _ -> [] end
+       ]},
+      {RoutePatternsRepo, [], [by_route_id: fn _route_id, _opts -> [] end]},
+      {SchedulesRepo, [],
+       [
+         end_of_rating: fn -> Date.utc_today() end,
+         by_route_ids: fn _route_ids, _opts -> [] end
+       ]}
+    ]) do
+      ie =
+        build(:informed_entity, %{
+          route_id: @route.id,
+          route_type: @route.type,
+          activities: [:BOARD],
+          direction_id: nil,
+          trip: nil
+        })
+
+      alert_params_1 =
+        build(
+          :alert_map,
+          %{
+            alert_id: "123",
+            service_effect_text: "operating about 10 minutes behind schedule",
+            informed_entity: [Map.from_struct(ie)],
+            effect: :OTHER_EFFECT,
+            effect_detail: "DELAY",
+            original_route_selections: ["#{@route.name}|#{@route.id}"],
+            severity: 1,
+            primary_service_type: "2"
+          }
+        )
+
+      alert_params_2 =
+        build(
+          :alert_map,
+          %{
+            alert_id: "234",
+            service_effect_text: "operating High Priority",
+            informed_entity: [Map.from_struct(ie)],
+            effect: :OTHER_EFFECT,
+            effect_detail: "DELAY",
+            original_route_selections: ["#{@route.name}|#{@route.id}"],
+            severity: 10,
+            primary_service_type: "2"
+          }
+        )
+
+      {:ok, _} = Alerts.create_or_update_alert(alert_params_1, build(:user))
+      {:ok, _} = Alerts.create_or_update_alert(alert_params_2, build(:user))
+      {:ok, view, _html} = live(conn, "/alerts/edit/123")
+      render_async(view)
+
+      assert view |> element("#alert_data_severity") |> render =~
+               ~s(selected="" value="4">5 - 15 minutes)
+
+      {:ok, view, _html} = live(conn, "/alerts/edit/234")
+      render_async(view)
+
+      assert view |> element("#alert_data_severity") |> render =~
+               ~s(selected="" value="9">more than 1 hour)
+    end
   end
 
   describe "cause detail" do
@@ -1144,7 +1245,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
         assert view
                |> element("#alert_data_header_text")
                |> render_async() =~
-                 "Framingham/Worcester Line Train 595 (#{DateTimeFormatters.friendly_time(@schedule.departure_time)} from South Station) is operating about 15 minutes behind schedule between Courthouse and South Station due to ice in harbor."
+                 "Framingham/Worcester Line Train 595 (#{DateTimeFormatters.friendly_time(@schedule.departure_time)} from South Station) is operating 5 - 15 minutes behind schedule between Courthouse and South Station due to ice in harbor."
 
         assert view
                |> element("#alert_data_description_text")
