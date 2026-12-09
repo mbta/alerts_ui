@@ -146,11 +146,19 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.AutoText.BuildAutoText do
 
   # directions
   @spec direction_name(__MODULE__.t()) :: String.t()
-  def direction_name(%{direction: [direction], routes: [route]}) do
-    if Map.get(route, :direction_names) do
-      String.downcase(route.direction_names[direction])
+  def direction_name(%{direction: [direction_id], routes: [route]}) do
+    direction =
+      if Map.get(route, :direction_names) do
+        String.downcase(route.direction_names[direction_id])
+      else
+        Map.get(%{0 => "outbound", 1 => "inbound"}, direction_id)
+      end
+
+    if is_map(Map.get(route, :direction_destinations)) do
+      destination = route.direction_destinations[direction_id]
+      "#{direction} (toward #{destination})"
     else
-      Map.get(%{0 => "outbound", 1 => "inbound"}, direction)
+      direction
     end
   end
 
