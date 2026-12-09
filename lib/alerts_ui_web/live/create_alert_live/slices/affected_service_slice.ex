@@ -1042,7 +1042,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
           </li>
         </ul>
       </div>
-      <p :if={@show_stop_ids}>
+      <p :if={@show_stop_ids} id="ids-viewer">
         Selected stop ids: {(@form[:stop_ids].value || []) |> Enum.join(", ")} Selected route ids: {(@form[
                                                                                                        :route_ids
                                                                                                      ].value ||
