@@ -251,10 +251,10 @@ defmodule AlertsUIWeb.CreateAlertLive.SubmitSliceTest do
 
         # query the db
         flash = assert_redirect(view, "/")
-        assert flash["info"] =~ ~r/New alert #[0-9]+ created/
+        assert flash["success"] =~ ~r/New alert #[0-9]+ created/
 
         alert_id =
-          flash["info"]
+          flash["success"]
           |> String.replace("New alert #", "")
           |> String.replace(" created", "")
 

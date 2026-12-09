@@ -1114,6 +1114,9 @@ defmodule AlertsUIWeb.CreateAlertLive do
 
   defp flash_text(_assigns_alert_id, alert_id, _form_type), do: "Alert ##{alert_id} updated"
 
+  defp flash_type(:creating), do: :success
+  defp flash_type(_), do: :info
+
   # Debugging https://app.asana.com/1/15492006741476/project/1167196461144361/task/1219194607596850?focus=true
   def maybe_log_empty_trip_info(
         %{
@@ -1175,9 +1178,10 @@ defmodule AlertsUIWeb.CreateAlertLive do
             |> Map.get(:alert_id)
 
           flash = flash_text(socket.assigns.alert_id, alert_id, form_type)
+          flash_type = flash_type(form_type)
 
           socket
-          |> put_flash(:info, flash)
+          |> put_flash(flash_type, flash)
           |> redirect(to: return_to(socket.assigns.return_to || "/"))
 
         {:error, changeset} ->

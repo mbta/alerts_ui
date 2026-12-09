@@ -440,7 +440,7 @@ defmodule AlertsUIWeb.CreateAlertLiveTest do
         submit_alert(view)
 
         flash = assert_redirect(view, "/")
-        assert flash["info"] =~ ~r/New alert #[0-9]+ created/
+        assert flash["success"] =~ ~r/New alert #[0-9]+ created/
       end
     end
 
@@ -525,7 +525,7 @@ defmodule AlertsUIWeb.CreateAlertLiveTest do
         submit_alert(view)
 
         flash = assert_redirect(view, "/")
-        assert flash["info"] =~ ~r/New alert #[0-9]+ created/
+        assert flash["success"] =~ ~r/New alert #[0-9]+ created/
       end
     end
 
@@ -563,7 +563,7 @@ defmodule AlertsUIWeb.CreateAlertLiveTest do
         submit_alert(view)
 
         flash = assert_redirect(view, "/alerts?filter[timeline]=future")
-        assert flash["info"] =~ ~r/New alert #[0-9]+ created/
+        assert flash["success"] =~ ~r/New alert #[0-9]+ created/
       end
     end
   end
