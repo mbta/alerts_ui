@@ -221,6 +221,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.ReminderTimesSlice do
         class="border-none"
       >
         <.icon name="hero-trash" class="w-6 h-6" />
+        <span class="sr-only">Remove reminder time</span>
       </.button_secondary>
       <span :if={!@editable} class="flex flex-row text-sm items-center">
         <.icon name="hero-check-circle-solid" class="w-6 h-6 text-mbta-green mr-1" /> Sent
