@@ -9,22 +9,27 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateChecker do
   alias AlertsUI.Models.Alert
   alias AlertsUI.Repo
 
-  @spec check_duplicates(Alert.t() | String.t()) :: [String.t()]
-  def check_duplicates(%Alert{primary_service_type: "access"} = alert_to_check) do
+  @spec get_duplicates(Alert.t() | String.t()) :: [String.t()]
+  def get_duplicates(%Alert{primary_service_type: "access"} = alert_to_check) do
     # alerts are included if they have all Facility IDs in common with alert to check
     get_relevant_open_alerts_query(alert_to_check)
     |> Repo.all()
+    # |> Enum.filter(&alerts_overlap?(&1, alert_to_check))
     |> Enum.filter(fn open_alert ->
-      Alert.gather_facility_ids(open_alert) == Alert.gather_facility_ids(alert_to_check)
+      facility_ids_match? =
+        Alert.gather_facility_ids(open_alert) == Alert.gather_facility_ids(alert_to_check)
+
+      facility_ids_match? and alerts_overlap?(open_alert, alert_to_check)
     end)
     |> Enum.map(& &1.alert_id)
   end
 
-  def check_duplicates(%Alert{primary_service_type: "3", effect_detail: "DELAY"} = alert_to_check) do
+  def get_duplicates(%Alert{primary_service_type: "3", effect_detail: "DELAY"} = alert_to_check) do
     # alerts are included if they have any Route IDs in common with alert to check
     get_relevant_open_alerts_query(alert_to_check)
     |> where(effect_detail: "DELAY")
     |> Repo.all()
+    |> Enum.filter(&alerts_overlap?(&1, alert_to_check))
     |> Enum.reject(fn open_alert ->
       routes_to_check = alert_to_check |> Alert.gather_route_ids() |> MapSet.new()
       open_alert_routes = open_alert |> Alert.gather_route_ids() |> MapSet.new()
@@ -34,9 +39,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateChecker do
     |> Enum.map(& &1.alert_id)
   end
 
-  def check_duplicates(
-        %Alert{primary_service_type: "3", effect_detail: "DETOUR"} = alert_to_check
-      ) do
+  def get_duplicates(%Alert{primary_service_type: "3", effect_detail: "DETOUR"} = alert_to_check) do
     # alerts are included if all are true:
     # - the route is the same
     # - at least one direction in common
@@ -58,6 +61,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateChecker do
       open_alert_stops = open_alert |> Alert.gather_stop_ids() |> MapSet.new()
 
       with true <- route_to_check == open_alert_route,
+           true <- alerts_overlap?(open_alert, alert_to_check),
            true <-
              "default" in [direction_to_check, open_alert_direction] or
                direction_to_check == open_alert_direction,
@@ -70,13 +74,13 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateChecker do
     |> Enum.map(& &1.alert_id)
   end
 
-  def check_duplicates(alert_id) when is_binary(alert_id) do
+  def get_duplicates(alert_id) when is_binary(alert_id) do
     alert_id
     |> Alerts.get_by_alert_id()
-    |> check_duplicates
+    |> get_duplicates
   end
 
-  def check_duplicates(_), do: []
+  def get_duplicates(_), do: []
 
   defp get_relevant_open_alerts_query(alert_to_check) do
     from(
@@ -84,10 +88,6 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateChecker do
       where: is_nil(a.closed_timestamp),
       where: a.primary_service_type == ^alert_to_check.primary_service_type,
       where: not (a.alert_id == ^alert_to_check.alert_id),
-      # check that this alert's open times intersect with the alert to check
-      where:
-        ^alert_to_check.active_period_start < a.active_period_end and
-          ^alert_to_check.active_period_end > a.active_period_start,
       select: [
         :alert_id,
         :active_period_start,
@@ -99,5 +99,25 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateChecker do
       ],
       order_by: [asc: a.alert_id]
     )
+  end
+
+  defp alerts_overlap?(open_alert, alert_to_check) do
+    # alert active periods overlap if:
+    # - alert 1 has an active period start before the active period end of alert 2 (or end of alert 2 is nil)
+    # - alert 1 has an active period end after the active period start of alert 1 (or end of alert 1 is nil)
+    check_start_before_end(alert_to_check.active_period_start, open_alert.active_period_end) and
+      check_end_after_start(alert_to_check.active_period_end, open_alert.active_period_start)
+  end
+
+  defp check_start_before_end(_start, nil), do: true
+
+  defp check_start_before_end(check_start, open_alert_end) do
+    DateTime.compare(check_start, open_alert_end) in [:lt, :eq]
+  end
+
+  defp check_end_after_start(nil, _start), do: true
+
+  defp check_end_after_start(check_end, open_alert_start) do
+    DateTime.compare(check_end, open_alert_start) in [:gt, :eq]
   end
 end

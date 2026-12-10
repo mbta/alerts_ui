@@ -43,7 +43,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateCheckerTest do
           active_period_end: ~U[2026-12-15 00:00:00Z]
         })
 
-      result = DuplicateChecker.check_duplicates("123")
+      result = DuplicateChecker.get_duplicates("123")
       assert result == [matching_alert.alert_id]
     end
 
@@ -88,7 +88,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateCheckerTest do
           active_period_end: ~U[2026-12-15 00:00:00Z]
         })
 
-      result = DuplicateChecker.check_duplicates(alert_to_check)
+      result = DuplicateChecker.get_duplicates(alert_to_check)
       assert result == [matching_alert.alert_id]
     end
 
@@ -162,10 +162,10 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateCheckerTest do
           original_direction_selections: ["Both|default"],
           original_stop_selections: ["Dartmouth St|11384", "Boylston St|143"],
           active_period_start: ~U[2026-11-20 00:00:00Z],
-          active_period_end: ~U[2026-12-15 00:00:00Z]
+          active_period_end: nil
         })
 
-      result = DuplicateChecker.check_duplicates(alert_to_check)
+      result = DuplicateChecker.get_duplicates(alert_to_check)
       assert result == [matching_alert.alert_id]
     end
   end
