@@ -83,7 +83,7 @@ defmodule AlertsUI.Trapeze.Importer do
     |> Enum.find({:ok, "finish"}, &(&1 != :ok))
   end
 
-  def get_existing_alert(alert_params) do
+  def get_existing_alerts(alert_params) do
     facility_ids = Map.get(alert_params, :facility_ids)
 
     facility_id =
@@ -93,7 +93,7 @@ defmodule AlertsUI.Trapeze.Importer do
         hd(facility_ids)
       end
 
-    Repo.one(
+    Repo.all(
       from a in Alert,
         where:
           a.work_order_id == ^alert_params.work_order_id or
@@ -106,7 +106,6 @@ defmodule AlertsUI.Trapeze.Importer do
                ) and
                is_nil(a.work_order_id)),
         order_by: [desc: a.active_period_start],
-        limit: 1,
         preload: [:informed_entity, :user]
     )
   end
@@ -115,30 +114,52 @@ defmodule AlertsUI.Trapeze.Importer do
   # why it's wrong, just that it is.
   @spec persist(map()) :: {:ok | :error, String.t()}
   def persist(alert_params) do
-    alert = get_existing_alert(alert_params) || %Alert{}
+    alerts = get_existing_alerts(alert_params)
+    alerts = if alerts == [], do: [%Alert{}], else: alerts
 
-    case alert_change_state(alert, alert_params) do
-      :create ->
-        create(alert_params)
-        {:ok, "none -> open: CREATE"}
+    updated_status =
+      Enum.map_join(alerts, ", ", fn alert ->
+        maybe_update_alert_state(alert, alert_params)
+      end)
 
-      :ignore_already_closed ->
-        {:ok, "none -> closed: IGNORE already closed"}
-
-      :ignore_no_change ->
-        {:ok, "open -> open: IGNORE open, no change"}
-
-      :close ->
-        maybe_close(alert, alert_params)
-
-      :ignore_closed_manually ->
-        {:ok, "closed -> open: IGNORE closed manually"}
-
-      :ignore_closed ->
-        {:ok, "closed -> closed: IGNORE closed, no change"}
-    end
+    {:ok, updated_status}
   rescue
     e -> {:error, "ERROR #{inspect(e)}"}
+  end
+
+  # Updates the alert state and returns a message to log out what happened
+  defp maybe_update_alert_state(alert, alert_params) do
+    alert_id = alert.alert_id
+
+    message =
+      case alert_change_state(alert, alert_params) do
+        :create ->
+          created_alert = create(alert_params)
+          ^alert_id = created_alert.alert_id
+          "none -> open: CREATE"
+
+        :ignore_already_closed ->
+          "none -> closed: IGNORE already closed"
+
+        :ignore_no_change ->
+          "open -> open: IGNORE open, no change"
+
+        :close ->
+          {:ok, msg} = maybe_close(alert, alert_params)
+          msg
+
+        :ignore_closed_manually ->
+          "closed -> open: IGNORE closed manually"
+
+        :ignore_closed ->
+          "closed -> closed: IGNORE closed, no change"
+      end
+
+    if is_nil(alert_id) do
+      message
+    else
+      "Alert #{alert_id}: #{message}"
+    end
   end
 
   defp alert_change_state(
@@ -174,7 +195,7 @@ defmodule AlertsUI.Trapeze.Importer do
        }),
        do: :ignore_closed
 
-  @spec create(AlertBuilder.alert_data_t()) :: any()
+  @spec create(AlertBuilder.alert_data_t()) :: Alert.t()
   defp create(alert_params) do
     alert_data_params =
       AlertBuilder.build_alert(alert_params, :ACCESS)

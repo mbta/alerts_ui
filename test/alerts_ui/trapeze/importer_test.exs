@@ -307,7 +307,7 @@ defmodule AlertsUI.Trapeze.ImporterTest do
 
       alert = Repo.reload!(existing_alert)
       assert alert.closed_timestamp == nil
-      assert result == {:ok, "open -> open: IGNORE open, no change"}
+      assert result == {:ok, "Alert 123: open -> open: IGNORE open, no change"}
     end
 
     test "alert for this facility exists and can close automatically, close it" do
@@ -334,7 +334,7 @@ defmodule AlertsUI.Trapeze.ImporterTest do
 
       alert = Repo.reload!(existing_alert)
       assert alert.closed_timestamp == DateTime.now!("Etc/UTC") |> DateTime.truncate(:second)
-      assert result == {:ok, "open -> closed: CLOSE"}
+      assert result == {:ok, "Alert 123: open -> closed: CLOSE"}
     end
 
     test "alert for this facility exists and can close automatically, but alert created manually after closed timestamp- don't close" do
@@ -365,7 +365,7 @@ defmodule AlertsUI.Trapeze.ImporterTest do
 
       assert result ==
                {:ok,
-                "open -> open: IGNORE - manual creation time after closed timestamp - can't close automatically"}
+                "Alert 123: open -> open: IGNORE - manual creation time after closed timestamp - can't close automatically"}
     end
 
     test "alert for this facility exists and can close automatically, alert created automatically after closed timestamp- close" do
@@ -393,7 +393,134 @@ defmodule AlertsUI.Trapeze.ImporterTest do
 
       alert = Repo.reload!(existing_alert)
       refute is_nil(alert.closed_timestamp)
-      assert result == {:ok, "open -> closed: CLOSE"}
+      assert result == {:ok, "Alert 123: open -> closed: CLOSE"}
+    end
+
+    test "2 alerts for this facility exist and can close automatically, but one was created manually- close both" do
+      alert_base = %{
+        alert_id: "123",
+        primary_service_type: "access",
+        effect_name: "Elevator Closure",
+        closed_timestamp: nil,
+        original_facility_selections: ["stop|123"],
+        work_order_id: nil,
+        trapeze_autoclosable: true,
+        created_at: ~U[2026-02-18 08:01:00Z],
+        source: :ALERTS_MANAGER
+      }
+
+      manual_alert =
+        insert(:alert, alert_base)
+
+      trapeze_alert =
+        insert(
+          :alert,
+          Map.merge(alert_base, %{
+            alert_id: "234",
+            source: :TRAPEZE
+          })
+        )
+
+      result =
+        Importer.persist(%{
+          primary_service_type: "access",
+          effect_name: "Elevator Closure",
+          facility_ids: ["123"],
+          work_order_id: "TESTORDER1",
+          closed_timestamp: ~U[2026-02-19 08:01:00Z],
+          status: :closed
+        })
+
+      manual_alert_reloaded = Repo.reload!(manual_alert)
+      refute is_nil(manual_alert_reloaded.closed_timestamp)
+
+      trapeze_alert_reloaded = Repo.reload!(trapeze_alert)
+      refute is_nil(trapeze_alert_reloaded.closed_timestamp)
+
+      assert result == {:ok, "Alert 123: open -> closed: CLOSE, Alert 234: open -> closed: CLOSE"}
+    end
+
+    test "2 alerts for this facility exist and can close automatically, both created manually- close both" do
+      alert = %{
+        alert_id: "123",
+        primary_service_type: "access",
+        effect_name: "Elevator Closure",
+        closed_timestamp: nil,
+        original_facility_selections: ["stop|123"],
+        work_order_id: nil,
+        trapeze_autoclosable: true,
+        created_at: ~U[2026-02-18 08:01:00Z],
+        source: :ALERTS_MANAGER
+      }
+
+      manual_alert =
+        insert(:alert, alert)
+
+      manual_alert_2 =
+        insert(:alert, Map.put(alert, :alert_id, "234"))
+
+      result =
+        Importer.persist(%{
+          primary_service_type: "access",
+          effect_name: "Elevator Closure",
+          facility_ids: ["123"],
+          work_order_id: "TESTORDER1",
+          closed_timestamp: ~U[2026-02-19 08:01:00Z],
+          status: :closed
+        })
+
+      manual_alert_reloaded = Repo.reload!(manual_alert)
+      refute is_nil(manual_alert_reloaded.closed_timestamp)
+
+      manual_alert_2_reloaded = Repo.reload!(manual_alert_2)
+      refute is_nil(manual_alert_2_reloaded.closed_timestamp)
+
+      assert result == {:ok, "Alert 123: open -> closed: CLOSE, Alert 234: open -> closed: CLOSE"}
+    end
+
+    test "2 alerts for this facility exist and can close automatically, but one was created manually after the work order closed- close one" do
+      alert_base = %{
+        alert_id: "123",
+        primary_service_type: "access",
+        effect_name: "Elevator Closure",
+        closed_timestamp: nil,
+        original_facility_selections: ["stop|123"],
+        work_order_id: nil,
+        trapeze_autoclosable: true,
+        created_at: ~U[2026-02-18 08:01:00Z],
+        source: :ALERTS_MANAGER
+      }
+
+      manual_alert = insert(:alert, alert_base)
+
+      manual_alert_2 =
+        insert(
+          :alert,
+          Map.merge(alert_base, %{
+            alert_id: "234",
+            created_at: ~U[2026-02-20 08:01:00Z]
+          })
+        )
+
+      result =
+        Importer.persist(%{
+          primary_service_type: "access",
+          effect_name: "Elevator Closure",
+          facility_ids: ["123"],
+          work_order_id: "TESTORDER1",
+          closed_timestamp: ~U[2026-02-19 08:01:00Z],
+          status: :closed
+        })
+
+      manual_alert_reloaded = Repo.reload!(manual_alert)
+      refute is_nil(manual_alert_reloaded.closed_timestamp)
+
+      manual_alert_2_reloaded = Repo.reload!(manual_alert_2)
+      assert is_nil(manual_alert_2_reloaded.closed_timestamp)
+
+      assert result ==
+               {:ok,
+                "Alert 123: open -> closed: CLOSE, Alert 234: open -> open: IGNORE - manual creation time after closed timestamp - can't close automatically"}
     end
 
     test "alert for this facility exists but can't close automatically, ignore it" do
@@ -419,7 +546,10 @@ defmodule AlertsUI.Trapeze.ImporterTest do
 
       alert = Repo.reload!(existing_alert)
       assert alert.closed_timestamp == nil
-      assert result == {:ok, "open -> open: IGNORE - fallback case - can't close automatically"}
+
+      assert result ==
+               {:ok,
+                "Alert 123: open -> open: IGNORE - fallback case - can't close automatically"}
     end
 
     test "alert does exist, and closed_timestamp exists, close it" do
@@ -443,7 +573,7 @@ defmodule AlertsUI.Trapeze.ImporterTest do
 
       alert = Repo.reload!(existing_alert)
       refute is_nil(alert.closed_timestamp)
-      assert result == {:ok, "open -> closed: CLOSE"}
+      assert result == {:ok, "Alert 123: open -> closed: CLOSE"}
     end
 
     test "alert does not exist, but closed_timestamp is nil, save it" do
@@ -519,7 +649,7 @@ defmodule AlertsUI.Trapeze.ImporterTest do
 
       alert = Repo.reload!(existing_alert)
       assert alert.closed_timestamp == ~U[2026-02-14T12:00:00Z]
-      assert result == {:ok, "closed -> open: IGNORE closed manually"}
+      assert result == {:ok, "Alert 123: closed -> open: IGNORE closed manually"}
     end
 
     test "alert is closed, but closed in import, ignore it" do
@@ -541,7 +671,7 @@ defmodule AlertsUI.Trapeze.ImporterTest do
 
       alert = Repo.reload!(existing_alert)
       assert alert.closed_timestamp == ~U[2026-02-14T12:00:00Z]
-      assert result == {:ok, "closed -> closed: IGNORE closed, no change"}
+      assert result == {:ok, "Alert 123: closed -> closed: IGNORE closed, no change"}
     end
 
     test "properly creates an informed entity and active period" do
