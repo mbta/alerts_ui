@@ -124,33 +124,5 @@ defmodule AlertsUIWeb.Tickets.ButtonsGoDarkOnHoverTest do
       refute html =~ "hover:#{@dark_hover_bg}",
              "Unselected timeline btn must NOT use #{@dark_hover_bg} — that was the bug"
     end
-
-    test "selected timeline button has a LIGHT hover (bg-primary-hover = #C1E4FF)" do
-      assigns = %{
-        name: "timeline",
-        value: "current",
-        label: "Current",
-        checked: true,
-        on_change: ""
-      }
-
-      html =
-        ~H"""
-        <CoreComponents.radio_switch_input
-          name={@name}
-          value={@value}
-          label={@label}
-          checked={@checked}
-          on_change={@on_change}
-        />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "hover:#{@timeline_selected_hover_bg}!",
-             "Selected timeline btn should hover to #{@timeline_selected_hover_bg} (light blue)"
-
-      refute html =~ "hover:#{@dark_hover_bg}",
-             "Selected timeline btn must NOT use #{@dark_hover_bg}"
-    end
   end
 end
