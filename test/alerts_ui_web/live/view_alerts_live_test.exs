@@ -1304,13 +1304,15 @@ defmodule AlertsUIWeb.ViewAlertsLiveTest do
           original_route_selections: ["aa|111", "bb|222", "cc|333", "dd|444"]
         })
 
-        {:ok, _view, html} = live(conn, "/alerts")
+        {:ok, view, _html} = live(conn, "/alerts")
 
-        assert html =~ ~r/<div title="aa".+?>.*aa.*<\/div>/s
-        assert html =~ ~r/<div title="bb".+?>.*bb.*<\/div>/s
-        assert html =~ ~r/<div title="cc".+?>.*cc.*<\/div>/s
-        assert html =~ ~r/<div title="dd".+?>.*dd.*<\/div>/s
-        refute html =~ ~r/<div .+?>.*\+.*<\/div>/s
+        row = view |> element("tbody tr") |> render
+
+        assert row =~ ~r/<div title="aa".+?>.*aa.*<\/div>/s
+        assert row =~ ~r/<div title="bb".+?>.*bb.*<\/div>/s
+        assert row =~ ~r/<div title="cc".+?>.*cc.*<\/div>/s
+        assert row =~ ~r/<div title="dd".+?>.*dd.*<\/div>/s
+        refute row =~ ~r/<div .+?>.*\+.*<\/div>/s
       end
     end
 
