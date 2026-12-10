@@ -1656,7 +1656,7 @@ defmodule AlertsUIWeb.SharedComponents do
       ]}
       current_page_link_attrs={[
         class:
-          "rounded-none h-auto min-h-fit #{secondary_button_classes()} py-1! px-2! leading-normal font-normal bg-primary! hover:bg-primary-hover! text-text-invert text-sm"
+          "rounded-none h-auto min-h-fit #{secondary_button_classes()} py-1! px-2! leading-normal font-normal bg-primary! text-text-invert text-sm cursor-default"
       ]}
       page_list_attrs={[
         class: "join mx-3 [&>:first-child>button]:rounded-s-xs [&>:last-child>button]:rounded-e-xs"
