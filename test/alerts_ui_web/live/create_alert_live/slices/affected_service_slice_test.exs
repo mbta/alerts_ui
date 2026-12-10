@@ -1968,6 +1968,69 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
     end
 
     @tag :logged_in_user
+    test "stops get wiped out if a direction that doesn't include them is selected",
+         %{conn: conn} do
+      with_mocks([
+        {RoutesRepo, [], [by_type: fn _ -> [@route] end]},
+        {SchedulesRepo, [],
+         [
+           by_route_ids: fn _, _ ->
+             [@schedule_3, @schedule_3]
+           end,
+           end_of_rating: fn -> Date.add(@todays_date, 7) end
+         ]},
+        {StopsRepo, [],
+         [
+           by_route: fn
+             _, 0, _ -> [@stop]
+             _, 1, _ -> []
+           end,
+           by_trip: fn _ -> [@stop] end
+         ]}
+      ]) do
+        conn = put_resp_cookie(conn, "show_stop_ids", "true")
+        {:ok, view, _html} = live(conn, "/alerts/new")
+        view = get_to_submission_page(conn, view, "Commuter Rail", "Delay")
+        render_async(view)
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "_target" => ["alert_data", "route_ids"],
+          "alert_data" => %{"route_ids" => ["CR-Worcester"]}
+        })
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "_target" => ["alert_data", "stops_names_and_ids"],
+          "alert_data" => %{"stop_names_and_ids" => ["South Station|place-sstat"]}
+        })
+
+        render_async(view)
+
+        assert view |> element("#alert_data_stop_names_and_ids") |> render =~
+                 ~s(title="Stop ID place-sstat" selected="" value="South Station|place-sstat">South Station)
+
+        assert view |> element("#ids-viewer") |> render =~
+                 ~s(Selected stop ids: place-sstat)
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "_target" => ["alert_data", "direction"],
+          "alert_data" => %{"direction" => "1"}
+        })
+
+        assert view |> element("#alert_data_stop_names_and_ids") |> render =~
+                 ~s(No result)
+
+        refute view |> element("#ids-viewer") |> render =~
+                 ~s(Selected stop ids: place-sstat)
+      end
+    end
+
+    @tag :logged_in_user
     test "editing updates stop selection in the database", %{conn: conn} do
       trip = build(:trip_descriptor, %{trip_id: "trip-595"})
 
