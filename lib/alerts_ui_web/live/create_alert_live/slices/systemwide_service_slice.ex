@@ -53,17 +53,17 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.SystemwideServiceSlice do
   def render(assigns) do
     ~H"""
     <div class="min-w-full flex flex-col" id="systemwide_service_view">
-      <.h5 class="text-text-secondary mb-8 w-full text-center md:text-left">
+      <.h5 class="text-text-secondary mb-8 text-center md:text-left">
         Affected service
       </.h5>
-      <fieldset class="mb-8 min-h-36 max-w-[15%]">
+      <fieldset class="mb-8 w-fit">
         <.toggle_checkgroup
           label="Service types impacted"
           field={@form[:service_types]}
           options={service_type_options()}
           show_icons={true}
           class="flex-col"
-          button_class="min-w-full"
+          button_class="px-2"
         />
       </fieldset>
       <hr />

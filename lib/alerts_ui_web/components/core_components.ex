@@ -416,9 +416,6 @@ defmodule AlertsUIWeb.CoreComponents do
       border-bg-elevation-6
       bg-bg-elevation-3
       transition-none
-      hover:z-50!
-      hover:bg-bg-elevation-5
-      hover:border-secondary-hover-border
       focus:border-secondary-focus-border
       focus:shadow-secondary-focus-shadow
       disabled:text-secondary-disabled
@@ -427,12 +424,12 @@ defmodule AlertsUIWeb.CoreComponents do
     checked_classes =
       if assigns.checked do
         "bg-secondary-active!
-        hover:bg-primary-hover!
-        hover:bg-primary-border-hover!
-        border-primary!
-        text-text-invert!"
+        border-primary
+        text-text-invert!
+        cursor-default"
       else
-        ""
+        "hover:bg-bg-elevation-5
+        hover:border-secondary-hover-border"
       end
 
     assigns =
