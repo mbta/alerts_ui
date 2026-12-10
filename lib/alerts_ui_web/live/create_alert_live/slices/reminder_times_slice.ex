@@ -212,17 +212,17 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.ReminderTimesSlice do
       id={"reminder_times--#{@index}-reminder_datetime"}
     >
       <.input type="hidden" name="alert_data[reminder_drop][]" value="" />
-      <button
+      <.button_secondary
         :if={@editable}
-        class="btn border-none p-2 flex max-h-[3.2rem] items-center"
-        type="button"
         name="alert_data[reminder_drop][]"
         value={@index}
         phx-click={JS.dispatch("change")}
         id={"reminder_times-#{@index}-reminder-drop"}
+        class="border-none"
       >
-        <.icon name="hero-x-mark" class="w-6 h-6" />
-      </button>
+        <.icon name="hero-trash" class="w-6 h-6" />
+        <span class="sr-only">Remove reminder time</span>
+      </.button_secondary>
       <span :if={!@editable} class="flex flex-row text-sm items-center">
         <.icon name="hero-check-circle-solid" class="w-6 h-6 text-mbta-green mr-1" /> Sent
       </span>
