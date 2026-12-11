@@ -17,6 +17,7 @@ defmodule AlertsUI.Models.Alert do
   use AlertsUI.Schema
   use Flop.Schema
   import Ecto.Changeset
+  alias AlertsUI.Alerts
   alias AlertsUI.Helpers.DateTime, as: DTHelpers
 
   alias AlertsUI.Models.{
@@ -291,6 +292,7 @@ defmodule AlertsUI.Models.Alert do
     |> remove_lingering_recurrence_values()
     |> validate_recurrence_days(options)
     |> validate_timestamps()
+    |> validate_skate_detour()
     |> validate_inclusion(:effect, @effect)
     |> validate_inclusion(:cause, @cause)
     |> validate_inclusion(:severity_level, @severity_level)
@@ -603,6 +605,28 @@ defmodule AlertsUI.Models.Alert do
   @spec simple_subway_type(Route.type_int()) :: Route.type_int()
   defp simple_subway_type(0), do: 1
   defp simple_subway_type(route_type), do: route_type
+
+  @spec validate_skate_detour(Ecto.Changeset.t()) :: Ecto.Changeset.t()
+  defp validate_skate_detour(changeset) do
+    new_alert_detour_id = get_field(changeset, :skate_detour_id)
+    current_alert_id = get_field(changeset, :alert_id)
+
+    if is_nil(new_alert_detour_id) do
+      changeset
+    else
+      existing_alerts = Alerts.get_matching_open_skate_alerts(new_alert_detour_id)
+
+      if Enum.empty?(existing_alerts) or current_alert_id in Enum.map(existing_alerts, & &1.alert_id) do
+        changeset
+      else
+        add_error(
+          changeset,
+          :skate_detour_id,
+          "Skate detour already in use by alert #{hd(existing_alerts).alert_id}"
+        )
+      end
+    end
+  end
 
   @spec validate_timestamps(Ecto.Changeset.t()) :: Ecto.Changeset.t()
   defp validate_timestamps(changeset) do

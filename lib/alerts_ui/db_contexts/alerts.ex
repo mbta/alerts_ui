@@ -341,6 +341,17 @@ defmodule AlertsUI.Alerts do
     |> Repo.all()
   end
 
+  @spec get_matching_open_skate_alerts(String.t()) :: [Alert.t()]
+  def get_matching_open_skate_alerts(skate_id) do
+    # get an open alert that matches a given skate ID
+    from(
+      a in Alert,
+      where: a.skate_detour_id == ^skate_id,
+      where: is_nil(a.closed_timestamp)
+    )
+    |> Repo.all()
+  end
+
   @spec get_earliest_version(String.t()) :: PaperTrail.Version.t() | nil
   def get_earliest_version(alert_uuid) do
     from(
