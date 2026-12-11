@@ -33,7 +33,7 @@ defmodule AlertsUIWeb.DetoursViewerController do
 
   def get_json(conn, _params) do
     detours =
-      GetDetours.get_detours(true)
+      GetDetours.get_detours(true, true)
       |> Enum.map(&Map.from_struct(&1))
 
     json(conn, detours)

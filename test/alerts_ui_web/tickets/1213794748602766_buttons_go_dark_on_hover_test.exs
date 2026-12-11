@@ -39,7 +39,6 @@ defmodule AlertsUIWeb.Tickets.ButtonsGoDarkOnHoverTest do
   # The correct hover colours after the fix
   @secondary_hover_bg "bg-bg-elevation-6"
   @filter_and_timeline_unselected_hover_bg "bg-bg-elevation-5"
-  @timeline_selected_hover_bg "bg-primary-hover"
 
   describe "secondary_button_classes/0 — action buttons (AC: buttons don't go dark)" do
     test "hover class is the lighter bg-bg-elevation-6, NOT the dark bg-secondary-hover" do

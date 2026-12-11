@@ -1,19 +1,21 @@
 defmodule AlertsUI.SkateDetours.GetDetours do
   @moduledoc """
   Functions for reading in a skate detour file and parsing it into skate detour structs
+  Optionally can return text-only detours and/or route segments but doesn't by default.
   """
   require Logger
   alias AlertsUI.Models.{RouteSegments, SkateDetour}
 
-  def get_detours(include_all_data? \\ false) do
+  def get_detours(include_route_segments? \\ false, include_text_only? \\ false) do
     case read_data() do
       {:ok, data} ->
-        detour_map = parse_json(data, include_all_data?)
-        if include_all_data? do
+        detour_map = parse_json(data, include_route_segments?)
+
+        if include_text_only? do
           detour_map
         else
-        # filter out text-only detours
-        Enum.reject(detour_map, &is_nil(&1.missed_stops))
+          # filter out text-only detours
+          Enum.reject(detour_map, &is_nil(&1.missed_stops))
         end
 
       {:error, reason} ->
@@ -33,8 +35,9 @@ defmodule AlertsUI.SkateDetours.GetDetours do
   end
 
   @spec parse_detour(binary(), boolean()) :: SkateDetour.t()
-  defp parse_detour(data, include_all_data?) do
-    # not parsing the route_segments because they're huge and we don't currently need them
+  defp parse_detour(data, include_route_segments?) do
+    # by default not parsing the route_segments because they're huge and we don't currently need them
+    # pass true as the second argument to include them.
     data = data |> Jason.decode!()
 
     detour = %SkateDetour{
@@ -53,7 +56,7 @@ defmodule AlertsUI.SkateDetours.GetDetours do
       connection_points_text_only: Map.get(data, "connections_points_text_only")
     }
 
-    if include_all_data? do
+    if include_route_segments? do
       Map.merge(detour, %{route_segments: Map.get(data, "route_segments") |> parse_route_segments})
     else
       detour
