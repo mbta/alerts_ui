@@ -11,14 +11,15 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateChecker do
 
   @spec get_duplicates(Alert.t() | String.t()) :: [String.t()]
   def get_duplicates(%Alert{primary_service_type: "access"} = alert_to_check) do
-    # alerts are included if they have all Facility IDs in common with alert to check
+    # alerts are included if they have any Facility IDs in common with alert to check
     get_relevant_open_alerts_query(alert_to_check)
     |> Repo.all()
-    |> Enum.filter(fn open_alert ->
-      facility_ids_match? =
-        Alert.gather_facility_ids(open_alert) == Alert.gather_facility_ids(alert_to_check)
-
-      facility_ids_match? and alerts_overlap?(open_alert, alert_to_check)
+    |> Enum.filter(&alerts_overlap?(&1, alert_to_check))
+    |> Enum.reject(fn open_alert ->
+      facilities_to_check = alert_to_check |> Alert.gather_facility_ids() |> MapSet.new()
+      open_alert_facilities = open_alert |> Alert.gather_facility_ids() |> MapSet.new()
+      # reject alert as duplicate if the facility sets are completely different
+      MapSet.disjoint?(facilities_to_check, open_alert_facilities)
     end)
     |> Enum.map(& &1.alert_id)
   end

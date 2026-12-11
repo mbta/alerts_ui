@@ -29,7 +29,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateCheckerTest do
         insert(:alert, %{
           alert_id: "222",
           primary_service_type: "access",
-          original_facility_selections: ["elev_0|0", "elev_13|13"],
+          original_facility_selections: ["elev_0|0"],
           active_period_start: ~U[2026-12-05 00:00:00Z],
           active_period_end: ~U[2026-12-15 00:00:00Z]
         })
@@ -38,7 +38,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateCheckerTest do
         insert(:alert, %{
           alert_id: "333",
           primary_service_type: "access",
-          original_facility_selections: ["elev_12|12", "elev_13|13"],
+          original_facility_selections: ["elev_0|0", "elev_13|13"],
           active_period_start: ~U[2026-12-05 00:00:00Z],
           active_period_end: ~U[2026-12-15 00:00:00Z]
         })
