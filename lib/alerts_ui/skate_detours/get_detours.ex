@@ -6,6 +6,7 @@ defmodule AlertsUI.SkateDetours.GetDetours do
   require Logger
   alias AlertsUI.Models.{RouteSegments, SkateDetour}
 
+  @spec parse_detour(binary(), binary()) :: [SkateDetour.t()] | {:error, binary()}
   def get_detours(include_route_segments? \\ false, include_text_only? \\ false) do
     case read_data() do
       {:ok, data} ->
