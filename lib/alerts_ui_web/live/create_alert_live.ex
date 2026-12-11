@@ -1169,7 +1169,7 @@ defmodule AlertsUIWeb.CreateAlertLive do
       plural = if length(results) > 1, do: "s", else: ""
 
       Logger.info(
-        "Found duplicate alert#{plural} #{Enum.join(results, ", ")} for newly created/edited alert #{alert.alert_id} in #{time / 1_000}ms"
+        "SPLUNK: Found duplicate alert#{plural} #{Enum.join(results, ", ")} for newly created/edited alert #{alert.alert_id} in #{time / 1_000}ms"
       )
     end
   end

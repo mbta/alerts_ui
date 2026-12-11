@@ -14,7 +14,6 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.DuplicateChecker do
     # alerts are included if they have all Facility IDs in common with alert to check
     get_relevant_open_alerts_query(alert_to_check)
     |> Repo.all()
-    # |> Enum.filter(&alerts_overlap?(&1, alert_to_check))
     |> Enum.filter(fn open_alert ->
       facility_ids_match? =
         Alert.gather_facility_ids(open_alert) == Alert.gather_facility_ids(alert_to_check)
