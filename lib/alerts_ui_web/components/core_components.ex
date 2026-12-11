@@ -37,7 +37,11 @@ defmodule AlertsUIWeb.CoreComponents do
   attr :id, :string, default: "flash", doc: "the optional id of flash container"
   attr :flash, :map, default: %{}, doc: "the map of flash messages to display"
   attr :title, :string, default: nil
-  attr :kind, :atom, values: [:info, :error], doc: "used for styling and flash lookup"
+
+  attr :kind, :atom,
+    values: [:info, :error, :success],
+    doc: "used for styling and flash lookup"
+
   attr :rest, :global, doc: "the arbitrary HTML attributes to add to the flash container"
 
   slot :inner_block, doc: "the optional inner block that renders the flash message"
@@ -48,20 +52,21 @@ defmodule AlertsUIWeb.CoreComponents do
       :if={msg = render_slot(@inner_block) || Phoenix.Flash.get(@flash, @kind)}
       id={@id}
       phx-hook="AutoDismissFlash"
-      role="alert"
+      role={if @kind == :error, do: "alert", else: "status"}
       class={[
         "fixed top-2 right-2 w-80 sm:w-96 z-50 rounded-lg p-3 ring-1",
-        @kind == :info && "bg-emerald-50 text-emerald-800 ring-emerald-500 fill-cyan-900",
+        @kind == :success && "bg-emerald-50 text-emerald-800 ring-emerald-500 fill-cyan-900",
+        @kind == :info && "bg-sky-50 text-sky-800 ring-sky-500 fill-sky-900",
         @kind == :error && "bg-rose-50 text-rose-900 shadow-md ring-rose-500 fill-rose-900"
       ]}
       {@rest}
     >
-      <p :if={@title} class="flex items-center gap-1.5 text-sm font-semibold leading-6">
-        <.icon :if={@kind == :info} name="hero-check-circle" class="h-4 w-4" />
+      <p :if={@title} class="flex items-center gap-1.5 text-sm font-semibold leading-6 mb-2">
+        <.icon :if={@kind == :success} name="hero-check-circle" class="h-4 w-4" />
         <.icon :if={@kind == :error} name="hero-exclamation-circle-mini" class="h-4 w-4" />
         {@title}
       </p>
-      <p class="mt-2 text-sm leading-5">{formatted_flash_content(msg)}</p>
+      <p class="text-sm leading-5">{formatted_flash_content(msg)}</p>
       <button
         phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
         type="button"
@@ -87,7 +92,8 @@ defmodule AlertsUIWeb.CoreComponents do
   def flash_group(assigns) do
     ~H"""
     <div id={@id} aria-live="polite">
-      <.flash kind={:info} title={Flash.get(@flash, :title) || "Success"} flash={@flash} />
+      <.flash kind={:success} title={Flash.get(@flash, :title) || "Success"} flash={@flash} />
+      <.flash kind={:info} title={Flash.get(@flash, :title) || ""} flash={@flash} />
       <.flash kind={:error} title={Flash.get(@flash, :title) || "Error!"} flash={@flash} />
       <.flash
         id="client-error"

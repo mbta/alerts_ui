@@ -1115,7 +1115,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.StopRouteServiceSliceTest do
         flash = assert_redirect(view, "/")
 
         alert_id =
-          flash["info"]
+          flash["success"]
           |> String.replace("New alert #", "")
           |> String.replace(" created", "")
 
@@ -1238,7 +1238,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.StopRouteServiceSliceTest do
         flash = assert_redirect(view, "/")
 
         alert_id =
-          flash["info"]
+          flash["success"]
           |> String.replace("New alert #", "")
           |> String.replace(" created", "")
 

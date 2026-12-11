@@ -447,7 +447,9 @@ defmodule AlertsUIWeb.ViewAlertsLive do
     |> Alerts.close(socket.assigns.current_user, socket.assigns.send_all_clear?)
 
     socket =
-      assign(socket, scroll_to_top: false, selected_alert_data: nil, selected_alert_id: nil)
+      socket
+      |> put_flash(:info, "Alert \##{alert_id} closed")
+      |> assign(scroll_to_top: false, selected_alert_data: nil, selected_alert_id: nil)
 
     {:noreply, socket}
   end

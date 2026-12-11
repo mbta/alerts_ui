@@ -1666,6 +1666,9 @@ defmodule AlertsUIWeb.ViewAlertsLiveTest do
         assert result.closed_timestamp !== nil
         assert result.last_push_notification_timestamp !== nil
 
+        flash = view |> element("#flash") |> render()
+        assert flash =~ ~r/Alert #[0-9]+ closed/
+
         html = render(view)
         assert html =~ "No alerts found"
       end

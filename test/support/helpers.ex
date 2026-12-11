@@ -82,7 +82,7 @@ defmodule Test.Support.Helpers do
     flash = assert_redirect(view, "/")
 
     alert_id =
-      flash["info"]
+      flash["success"]
       |> String.replace("New alert #", "")
       |> String.replace(" created", "")
 
