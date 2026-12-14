@@ -344,8 +344,8 @@ defmodule AlertsUI.Models.Alert do
   defp get_direction_from_original_selections(alert) do
     case alert.original_direction_selections do
       [] -> nil
-      [direction] -> get_route_id(direction)
-      [direction | _] -> get_route_id(direction)
+      [direction] -> get_id(direction)
+      [direction | _] -> get_id(direction)
     end
   end
 
@@ -478,19 +478,19 @@ defmodule AlertsUI.Models.Alert do
 
   defp gather_route_ids_from_original_selections(alert) do
     alert.original_route_selections
-    |> Enum.map(&get_route_id(&1))
+    |> Enum.map(&get_id(&1))
     |> Enum.uniq()
   end
 
   defp gather_facility_ids_from_original_selections(alert) do
     alert.original_facility_selections
-    |> Enum.map(&get_route_id(&1))
+    |> Enum.map(&get_id(&1))
     |> Enum.uniq()
   end
 
   defp gather_stop_ids_from_original_selections(alert) do
     alert.original_stop_selections
-    |> Enum.map(&get_route_id(&1))
+    |> Enum.map(&get_id(&1))
     |> Enum.uniq()
   end
 
@@ -506,7 +506,7 @@ defmodule AlertsUI.Models.Alert do
 
   defp gather_trip_ids_from_original_selections(alert) do
     alert.original_trip_selections
-    |> Enum.map(&get_route_id(&1))
+    |> Enum.map(&get_id(&1))
     |> Enum.uniq()
   end
 
@@ -565,7 +565,7 @@ defmodule AlertsUI.Models.Alert do
   def get_original_ids(nil), do: []
 
   def get_original_ids(names_and_ids) do
-    Enum.map(names_and_ids, &get_route_id/1)
+    Enum.map(names_and_ids, &get_id/1)
   end
 
   @spec get_original_route_names_and_ids([String.t()] | nil) :: [{String.t(), String.t()}]
@@ -573,7 +573,7 @@ defmodule AlertsUI.Models.Alert do
   def get_original_route_names_and_ids(nil), do: []
 
   def get_original_names_and_ids(names_and_ids) do
-    Enum.map(names_and_ids || [], &get_route_name_and_id/1)
+    Enum.map(names_and_ids || [], &get_name_and_id/1)
   end
 
   @spec get_route_name(String.t()) :: String.t()
@@ -581,13 +581,13 @@ defmodule AlertsUI.Models.Alert do
     name_and_id |> String.split("|") |> name()
   end
 
-  @spec get_route_id(String.t()) :: String.t()
-  def get_route_id(name_and_id) do
+  @spec get_id(String.t()) :: String.t()
+  def get_id(name_and_id) do
     name_and_id |> String.split("|") |> id()
   end
 
-  @spec get_route_name_and_id(String.t()) :: {String.t(), String.t()}
-  def get_route_name_and_id(name_and_id) do
+  @spec get_name_and_id(String.t()) :: {String.t(), String.t()}
+  def get_name_and_id(name_and_id) do
     pair = name_and_id |> String.split("|")
     {pair |> name(), pair |> id()}
   end

@@ -68,7 +68,7 @@ defmodule AlertsUIWeb.CreateAlertLive do
 
   alias Phoenix.LiveView
 
-  alias AlertsUIWeb.CreateAlertLive.Helpers.AlertDataHelpers
+  alias AlertsUIWeb.CreateAlertLive.Helpers.{AlertDataHelpers, DuplicateChecker}
 
   alias AlertsUIWeb.CreateAlertLive.Helpers.Path, as: PathHelper
 
@@ -1172,10 +1172,10 @@ defmodule AlertsUIWeb.CreateAlertLive do
       |> Alerts.create_or_update_alert(user, existing_alert)
       |> case do
         {:ok, alert} ->
-          alert_id =
-            alert.id
-            |> Alerts.get_by_id()
-            |> Map.get(:alert_id)
+          complete_alert = Alerts.get_by_id(alert.id)
+          alert_id = Map.get(complete_alert, :alert_id)
+
+          log_duplicates(complete_alert)
 
           flash = flash_text(socket.assigns.alert_id, alert_id, form_type)
           flash_type = flash_type(form_type)
@@ -1206,5 +1206,17 @@ defmodule AlertsUIWeb.CreateAlertLive do
     )
 
     alert_params
+  end
+
+  defp log_duplicates(alert) do
+    {time, results} = :timer.tc(&DuplicateChecker.get_duplicates/1, [alert])
+
+    unless Enum.empty?(results) do
+      plural = if length(results) > 1, do: "s", else: ""
+
+      Logger.info(
+        "SPLUNK: Found duplicate alert#{plural} #{Enum.join(results, ", ")} for newly created/edited alert #{alert.alert_id} in #{time / 1_000}ms"
+      )
+    end
   end
 end
