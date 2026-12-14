@@ -616,7 +616,9 @@ defmodule AlertsUI.Models.Alert do
     else
       existing_alerts = Alerts.get_matching_open_skate_alerts(new_alert_detour_id)
 
-      if Enum.empty?(existing_alerts) or current_alert_id in Enum.map(existing_alerts, & &1.alert_id) do
+      # it's ok if there are no open alerts with this ID, OR the alert with the detour id is the one we're editing
+      if Enum.empty?(existing_alerts) or
+           current_alert_id in Enum.map(existing_alerts, & &1.alert_id) do
         changeset
       else
         add_error(
