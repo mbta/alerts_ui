@@ -191,40 +191,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.AutoText.BuildAutoTextTest do
                ""
     end
 
-    test "bus detour, 1 direction, 1 route with direction and destination names" do
-      assert BuildAutoText.direction_name(%{
-               direction: [0],
-               routes: [@route_1],
-               route_type: 3,
-               effect_name: "Detour"
-             }) ==
-               "westbound (toward Harvard Square)"
-
-      assert BuildAutoText.direction_name(%{
-               direction: [1],
-               routes: [@route_1],
-               route_type: 3,
-               effect_name: "Detour"
-             }) ==
-               "eastbound (toward Nubian Station)"
+    test "bus detour, 1 direction, 1 route with direction names" do
+      assert BuildAutoText.direction_name(%{direction: [0], routes: [@route_1]}) == "westbound"
     end
 
-    test "bus detour, 1 direction, 1 route with no direction or destination names" do
-      assert BuildAutoText.direction_name(%{
-               direction: [1],
-               routes: [@route_2],
-               route_type: 3,
-               effect_name: "Detour"
-             }) == "inbound"
-    end
-
-    test "bus delay does not include destination name" do
-      assert BuildAutoText.direction_name(%{
-               direction: [1],
-               routes: [@route_1],
-               route_type: 3,
-               effect_name: "Delay"
-             }) == "eastbound"
+    test "1 direction, 1 route with no direction names" do
+      assert BuildAutoText.direction_name(%{direction: [1], routes: [@route_2]}) == "inbound"
     end
   end
 

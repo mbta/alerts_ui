@@ -40,7 +40,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.AutoText.TemplatesTest do
     ]
   }
 
-  @route_1 %Route{id: "1", name: "1", direction_names: %{0 => "Westbound", 1 => "Eastbound"}}
+  @route_1 %Route{
+    id: "1",
+    name: "1",
+    direction_names: %{0 => "Westbound", 1 => "Eastbound"},
+    direction_destinations: %{0 => "Harvard Square", 1 => "Nubian Station"}
+  }
   @route_2 %Route{id: "22", name: "22"}
 
   @stop_1 %Stop{id: "place-lech", name: "Lechmere"}
@@ -772,7 +777,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.AutoText.TemplatesTest do
       }
 
       expected_header =
-        "Route 1 westbound is detoured until Sat, May 10 at 3:00 PM, skipping Lechmere due to a parade. The closest stops with service are ___ and ___."
+        "Route 1 westbound (toward Harvard Square) is detoured until Sat, May 10 at 3:00 PM, skipping Lechmere due to a parade. The closest stops with service are ___ and ___."
 
       actual_header = Templates.build_auto_text(autotext_data, :header_template)
       assert expected_header == actual_header
