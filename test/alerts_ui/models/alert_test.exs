@@ -191,6 +191,7 @@ defmodule AlertsUI.Models.AlertTest do
           created_at: @five_minutes_ago,
           active_period_start: @five_minutes_ago,
           active_period_end: @five_minutes_ago,
+          skate_detour_id: 7,
           informed_entity: [%{route_id: "1", trip: %{trip_id: "2"}}],
           duration_certainty: :UNKNOWN
         }
@@ -231,6 +232,68 @@ defmodule AlertsUI.Models.AlertTest do
       assert get_field(changeset, :recurrence_text) == "Mondays, am I right?"
       assert get_field(changeset, :recurrence_start_time) == ~T[09:00:00]
       assert get_field(changeset, :recurrence_end_time) == ~T[17:00:00]
+    end
+
+    test "alert where skate detour id in use is invalid" do
+      _existing_detour_alert =
+        insert(
+          :alert,
+          %{
+            alert_id: "123",
+            skate_detour_id: 7
+          }
+        )
+
+      params = %{
+        alert_id: "456",
+        header_text: "a",
+        description_text: "b",
+        active_period_start: ~U[2023-10-20 16:15:00Z],
+        active_period: [
+          %{
+            start: ~U[2023-10-20 16:15:00Z],
+            end: nil
+          }
+        ],
+        skate_detour_id: 7,
+        informed_entity: [%{route_id: "1", trip: %{trip_id: "2"}}],
+        user: build(:user)
+      }
+
+      changeset = Alert.changeset(%Alert{}, params)
+
+      refute changeset.valid?
+    end
+
+    test "editing alert with skate detour is valid" do
+      _existing_detour_alert =
+        insert(
+          :alert,
+          %{
+            alert_id: "123",
+            skate_detour_id: 7
+          }
+        )
+
+      params = %{
+        alert_id: "123",
+        header_text: "a",
+        description_text: "b",
+        active_period_start: ~U[2023-10-20 16:15:00Z],
+        active_period: [
+          %{
+            start: ~U[2023-10-20 16:15:00Z],
+            end: nil
+          }
+        ],
+        skate_detour_id: 7,
+        informed_entity: [%{route_id: "1", trip: %{trip_id: "2"}}],
+        user: build(:user)
+      }
+
+      changeset = Alert.changeset(%Alert{}, params)
+
+      assert changeset.valid?
     end
   end
 

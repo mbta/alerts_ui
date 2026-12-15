@@ -1195,7 +1195,7 @@ defmodule AlertsUIWeb.CreateAlertLive do
             |> Alerts.parse_changeset_errors()
             |> ErrorFormatter.parse_field_errors(socket.assigns.form[:combination].value)
 
-          Logger.error("Errors upon alert submission: #{format_errors(errors)}")
+          Logger.warning("SPLUNK: Errors upon alert submission: #{format_errors(errors)}")
           display_errors(assign(socket, :submitting?, false), errors)
       end
 
