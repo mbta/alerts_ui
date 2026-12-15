@@ -191,7 +191,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.AutoText.BuildAutoTextTest do
                ""
     end
 
-    test "bus detour, 1 direction, 1 route with direction names" do
+    test "1 direction, 1 route with direction names" do
       assert BuildAutoText.direction_name(%{direction: [0], routes: [@route_1]}) == "westbound"
     end
 
