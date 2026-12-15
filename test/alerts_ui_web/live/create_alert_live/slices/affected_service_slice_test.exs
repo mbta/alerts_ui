@@ -141,6 +141,14 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
     name: "Fairmount Line"
   }
 
+  @route_single_direction %Route{
+    direction_names: %{0 => "Westbound"},
+    sort_order: 4,
+    id: "Quincy-Ferry",
+    type: 2,
+    name: "Quincy Ferry"
+  }
+
   @bus_route %Route{
     direction_names: %{1 => "Inbound", 0 => "Outbound"},
     sort_order: 3,
@@ -2027,6 +2035,70 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
 
         refute view |> element("#ids-viewer") |> render =~
                  ~s(Selected stop ids: place-sstat)
+      end
+    end
+
+    @tag :logged_in_user
+    test "directions get wiped out if a route doesn't include that direction is selected",
+         %{conn: conn} do
+      with_mocks([
+        {RoutesRepo, [],
+         [
+           by_type: fn _ -> [@route, @route_single_direction] end,
+           get: fn _ -> @route end,
+           get: fn _, _ -> @route end,
+           by_stop: fn _, _ -> [@route] end
+         ]},
+        {SchedulesRepo, [],
+         [
+           by_route_ids: fn _, _ ->
+             [@schedule_3, @schedule_3]
+           end,
+           end_of_rating: fn -> Date.add(@todays_date, 7) end
+         ]},
+        {StopsRepo, [],
+         [
+           by_route: fn _, _, _ -> [@stop] end,
+           by_route_type: fn _ -> [@stop] end,
+           all: fn _, _ -> [@stop] end,
+           by_trip: fn _ -> [@stop] end
+         ]}
+      ]) do
+        {:ok, view, _html} = live(conn, "/alerts/new")
+        view = get_to_submission_page(conn, view, "Commuter Rail", "Delay")
+        render_async(view)
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "_target" => ["alert_data", "route_ids"],
+          "alert_data" => %{"route_ids" => ["CR-Worcester"]}
+        })
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "_target" => ["alert_data", "direction"],
+          "alert_data" => %{"direction" => "1"}
+        })
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "_target" => ["alert_data", "route_ids"],
+          "alert_data" => %{"route_ids" => ["Quincy-Ferry"]}
+        })
+
+        render_async(view)
+
+        refute view |> element("#alert_data_description_text") |> render =~
+                 ~s(Affected direction)
+
+        open_review_modal(view)
+
+        html = render_async(view)
+
+        assert html =~ ~r/Direction:.*Both/s
       end
     end
 
