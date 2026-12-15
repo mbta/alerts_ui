@@ -156,6 +156,19 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.AutoText.BuildAutoText do
 
   def direction_name(_), do: ""
 
+  # toward destination
+  @spec toward_destination(__MODULE__.t()) :: String.t()
+  def toward_destination(%{direction: [direction], routes: [route]}) do
+    if is_map(Map.get(route, :direction_destinations)) do
+      destination = route.direction_destinations[direction]
+      "(toward #{destination})"
+    else
+      ""
+    end
+  end
+
+  def toward_destination(_), do: ""
+
   # stops
   @spec stop_names(__MODULE__.t()) :: String.t()
   def stop_names(%{stops: stops}) do

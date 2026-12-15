@@ -16,7 +16,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.AutoText.BuildAutoTextTest do
   @stop_3 %Stop{id: "place-masta", name: "Massachusetts Avenue"}
   @stop_4 %Stop{id: "place-matt", name: "Mattapan"}
 
-  @route_1 %Route{id: "1", name: "1", direction_names: %{0 => "Westbound", 1 => "Eastbound"}}
+  @route_1 %Route{
+    id: "1",
+    name: "1",
+    direction_names: %{0 => "Westbound", 1 => "Eastbound"},
+    direction_destinations: %{0 => "Harvard Square", 1 => "Nubian Station"}
+  }
   @route_2 %Route{id: "22", name: "22"}
   @route_3 %Route{id: "333", name: "333"}
 

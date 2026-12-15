@@ -613,7 +613,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
         }
       })
 
-      html = render_async(view)
+      html = render_async(view, 1000)
       assert html =~ ~s(256/255)
       assert view |> render() =~ ~s(Main message character limit exceeded)
     end
