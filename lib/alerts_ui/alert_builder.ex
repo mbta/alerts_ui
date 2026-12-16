@@ -568,7 +568,6 @@ defmodule AlertsUI.AlertBuilder do
           [
             stop_with_context_t()
           ]
-
   def stops_with_context(routes, direction, parent_stop_ids) do
     parent_stops =
       StopsRepo.all(["filter[id]": Enum.join(parent_stop_ids, ",")], [])
@@ -585,7 +584,7 @@ defmodule AlertsUI.AlertBuilder do
       child_stops_context =
         route_patterns
         # remove route patterns for branches we don't want
-        |> filtered_route_patterns(parent_stop_ids)
+        |> filtered_route_patterns(parent_stop_ids, route.type)
         |> Enum.flat_map(fn route_pattern ->
           route_pattern_stops_with_context_for_parents(
             # build list of stops we want to include
@@ -672,10 +671,17 @@ defmodule AlertsUI.AlertBuilder do
     |> Enum.map(&{&1, direction})
   end
 
-  @spec filtered_route_patterns([APIRoutePattern.t()], [Stop.id_t()]) :: [
+  @spec filtered_route_patterns([APIRoutePattern.t()], [Stop.id_t()], integer()) :: [
           APIRoutePattern.t()
         ]
-  defp filtered_route_patterns(route_patterns, parent_stop_ids) do
+  defp filtered_route_patterns(route_patterns, _, 3) do
+    # bus routes don't generally hav multiple patterns
+    # and if we filter out route patterns we risk tossing out stops
+    # selected by the user.
+    route_patterns
+  end
+
+  defp filtered_route_patterns(route_patterns, parent_stop_ids, _) do
     # determines which route patterns to use in the case of a route with
     # multiple branches and thus multiple patterns (eg red line)
     # Uses 1 route pattern if only one has all the stops on it,

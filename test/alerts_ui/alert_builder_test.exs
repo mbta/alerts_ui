@@ -2814,6 +2814,87 @@ defmodule AlertsUI.AlertBuilderTest do
       end
     end
 
+    test "RDS informed entities with 2 bus stops in different directions plus one stop" do
+      chauncy_st = %Stop{id: "16538", name: "Chauncy St"}
+      summer_st = %Stop{id: "6564", name: "Summer St"}
+
+      alert_data = %{
+        route_type: 3,
+        description_text: "description",
+        header_text: "header",
+        effect_name: "Detour",
+        stop_ids: ["16538", "6564", "16538"],
+        route_ids: ["11"],
+        trip_ids: nil,
+        direction: "default"
+      }
+
+      with_mocks([
+        {RoutePatternsRepo, [],
+         [
+           by_route_id: fn
+             "11", _ ->
+               [
+                 %APIRoutePattern{
+                   direction_id: 0,
+                   stops: [chauncy_st, summer_st],
+                   route_id: "11",
+                   listed_route: true,
+                   id: "11-3-0",
+                   typicality: 1
+                 },
+                 %APIRoutePattern{
+                   direction_id: 1,
+                   stops: [chauncy_st],
+                   route_id: "11",
+                   listed_route: true,
+                   id: "11-3-1",
+                   typicality: 1
+                 }
+               ]
+           end
+         ]},
+        {StopsRepo, [],
+         [
+           by_route: fn
+             "11", _ -> [chauncy_st, summer_st]
+           end,
+           all: fn _, _opts -> [chauncy_st, summer_st] end
+         ]},
+        {RoutesRepo, [], [get: fn route_id, _opts -> %Route{id: route_id, type: 3} end]}
+      ]) do
+        result = AlertBuilder.build_alert(alert_data, :RDS)
+
+        assert result.informed_entity ==
+                 [
+                   %{
+                     activities: [:BOARD, :EXIT],
+                     agency_id: "1",
+                     direction_id: 0,
+                     route_id: "11",
+                     route_type: 3,
+                     stop_id: chauncy_st.id
+                   },
+                   %{
+                     activities: [:BOARD, :EXIT],
+                     agency_id: "1",
+                     direction_id: 0,
+                     route_id: "11",
+                     route_type: 3,
+                     stop_id: summer_st.id
+                   },
+                   %{
+                     activities: [:BOARD, :EXIT],
+                     agency_id: "1",
+                     direction_id: 1,
+                     route_id: "11",
+                     route_type: 3,
+                     stop_id: chauncy_st.id
+                   }
+                 ]
+      end
+    end
+
     test "properly builds R informed entity" do
       with_mocks([
         {RoutePatternsRepo, [], by_route_id: fn _route_id, _opts -> [] end},
