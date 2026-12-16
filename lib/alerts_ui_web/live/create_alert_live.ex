@@ -691,7 +691,7 @@ defmodule AlertsUIWeb.CreateAlertLive do
     direction = form[:direction].value
     direction_ids = direction_options |> Enum.map(fn d -> elem(d, 1) end)
 
-    if direction in (direction_ids ++ ["default"]) do
+    if direction in (direction_ids ++ ["default", nil]) do
       socket
     else
       updated_direction = "default"
