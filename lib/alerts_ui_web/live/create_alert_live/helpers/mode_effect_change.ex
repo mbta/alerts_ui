@@ -39,7 +39,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.ModeEffectChange do
           stop_ids: [],
           stop_names_and_ids: [],
           trip_ids: [],
-          service_types: []
+          service_types: [],
+          cause_detail: nil
         }
   def full_reset, do: @full_reset
 
