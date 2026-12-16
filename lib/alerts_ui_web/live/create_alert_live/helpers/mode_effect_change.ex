@@ -1,3 +1,5 @@
+alias AlertsUI.Models.Cause
+
 import AlertsUIWeb.CreateAlertLive.Helpers.AlertDataHelpers,
   only: [
     combination_for: 2,
@@ -18,12 +20,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.ModeEffectChange do
     :trip_ids,
     :facility_ids,
     :stop_names_and_ids,
-    :service_types,
-    :cause_detail
+    :service_types
   ]
 
   # All of the form fields we need in order to figure out what to retain
-  @form_fields @affected_service_fields ++ [:combination, :route_type, :effect_name]
+  @form_fields @affected_service_fields ++
+                 [:combination, :route_type, :effect_name, :cause_detail]
 
   @full_reset Map.new(@affected_service_fields, fn field -> {field, []} end)
               |> Map.put(:direction, nil)
@@ -70,9 +72,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.ModeEffectChange do
 
     new_values =
       cond do
-        # If the mode changes, wipe all values
         next_route_type !== previous_route_type ->
-          @full_reset
+          different_mode(form[:cause_detail], next_route_type, next_combination)
 
         previous_combination === next_combination ->
           same_combination(previous_combination, form, next_route_type, next_effect_name)
@@ -84,12 +85,33 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.ModeEffectChange do
     %{new: new_values, replaced: derive_cleared_values(form, new_values)}
   end
 
+  # Wipe all values except maybe cause detail if it's present in the upcoming list
+  @spec different_mode(String.t(), integer(), atom()) :: map()
+  defp different_mode(cause_detail, route_type, combination) do
+    new_mode = if combination == :ACCESS, do: :ACCESS, else: route_type
+
+    exists_in_new_mode? =
+      new_mode |> Cause.cause_map_by_mode() |> Map.get(cause_detail)
+
+    if exists_in_new_mode? do
+      @full_reset |> Map.put(:cause_detail, cause_detail)
+    else
+      @full_reset |> Map.put(:cause_detail, nil)
+    end
+  end
+
   @spec derive_cleared_values(Phoenix.HTML.Form.t(), map()) :: map()
   defp derive_cleared_values(form, new_values) do
     Map.new(new_values, fn {key, _value} -> {key, form[key]} end)
     # Remove the values that were already "empty"
     |> Map.reject(fn {key, value} ->
-      value === [] or is_nil(value) or (key === :direction and value === "default")
+      cond do
+        value === [] -> true
+        is_nil(value) -> true
+        key === :direction and value === "default" -> true
+        key === :cause_detail and form[:cause_detail] === new_values[:cause_detail] -> true
+        true -> false
+      end
     end)
   end
 

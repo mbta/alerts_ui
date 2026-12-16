@@ -4,6 +4,62 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.ModeEffectChangeTest do
 
   alias AlertsUIWeb.CreateAlertLive.Helpers.ModeEffectChange
 
+  describe "changing modes" do
+    test "cause detail is not in new list" do
+      form = %{
+        combination: :RDS,
+        route_type: 3,
+        route_ids: ["1", "2", "3"],
+        stop_ids: [],
+        stop_names_and_ids: [],
+        cause_detail: "DISABLED_BUS"
+      }
+
+      %{new: new_values, replaced: replaced_values} =
+        ModeEffectChange.new_form_values(form, 1, "delay")
+
+      assert new_values === %{
+               facility_ids: [],
+               route_ids: [],
+               trip_ids: [],
+               direction: nil,
+               service_types: [],
+               stop_ids: [],
+               stop_names_and_ids: [],
+               cause_detail: nil
+             }
+
+      assert replaced_values == %{route_ids: ["1", "2", "3"], cause_detail: "DISABLED_BUS"}
+    end
+
+    test "cause detail is in new list" do
+      form = %{
+        combination: :RDS,
+        route_type: 3,
+        route_ids: ["1", "2", "3"],
+        stop_ids: [],
+        stop_names_and_ids: [],
+        cause_detail: "ACCIDENT"
+      }
+
+      %{new: new_values, replaced: replaced_values} =
+        ModeEffectChange.new_form_values(form, 1, "delay")
+
+      assert new_values === %{
+               facility_ids: [],
+               route_ids: [],
+               trip_ids: [],
+               direction: nil,
+               service_types: [],
+               stop_ids: [],
+               stop_names_and_ids: [],
+               cause_detail: "ACCIDENT"
+             }
+
+      assert replaced_values == %{route_ids: ["1", "2", "3"]}
+    end
+  end
+
   describe "changing paradigms" do
     test "RDS to SR retains stops" do
       form = %{

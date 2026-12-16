@@ -2486,7 +2486,7 @@ defmodule AlertsUIWeb.CreateAlertLiveTest do
 
         render_async(view)
 
-        {:ok, document} =
+        {:ok, _document} =
           view
           |> render()
           |> Floki.parse_document()
