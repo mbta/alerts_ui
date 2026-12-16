@@ -18,7 +18,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.ModeEffectChange do
     :trip_ids,
     :facility_ids,
     :stop_names_and_ids,
-    :service_types
+    :service_types,
+    :cause_detail
   ]
 
   # All of the form fields we need in order to figure out what to retain
@@ -26,6 +27,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.ModeEffectChange do
 
   @full_reset Map.new(@affected_service_fields, fn field -> {field, []} end)
               |> Map.put(:direction, nil)
+              |> Map.put(:cause_detail, nil)
 
   # expose @full_reset for the test to use too
   @spec full_reset() :: %{
