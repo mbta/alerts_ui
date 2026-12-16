@@ -57,6 +57,9 @@ defmodule AlertsUIWeb.DBPageLive do
   end
 
   @impl true
+  def handle_event("paginate_start", _, socket), do: {:noreply, socket}
+
+  @impl true
   def handle_event("toggle_informed_entity", _, socket) do
     {:noreply, assign(socket, show_informed_entity: !socket.assigns.show_informed_entity)}
   end
