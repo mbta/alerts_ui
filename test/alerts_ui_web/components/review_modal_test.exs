@@ -684,6 +684,48 @@ defmodule AlertsUIWeb.Components.ReviewModalTest do
 
         assert render(view) =~
                  ~r/Effect period.*Tue Feb 14, 2040 @ 7:00 AM until Tue Feb 14, 2040 @ 7:03 AM/s
+
+        assert render(view) =~ ~r/Work order ID.*310-2026-0000/
+      end
+    end
+
+    @tag :logged_in_user
+    test "when edited alert has a skate detour id", %{conn: conn} do
+      with_mocks([
+        {RoutesRepo, [],
+         [
+           by_type: fn _types -> @routes end,
+           get: fn _id, _opts -> @route_one end
+         ]},
+        {StopsRepo, [],
+         [
+           by_route: fn _route, _direction, _opts -> [@stop] end,
+           get_parent: fn _id -> @stop end
+         ]}
+      ]) do
+        {:ok, _alert} =
+          Alerts.create_or_update_alert(
+            %{
+              alert_id: "123",
+              skate_detour_id: 100,
+              effect: "DETOUR",
+              effect_detail: "DETOUR",
+              effect_name: "Detour",
+              primary_service_type: "3",
+              informed_entity: [
+                %{route_id: @route_one.id, stop_id: @stop.id, activities: [:BOARD]}
+              ],
+              duration_certainty: :UNKNOWN,
+              active_period_start: ~U[2026-12-16 15:30:54Z],
+              header_text: "bus is gone (missing?)."
+            },
+            build(:user)
+          )
+
+        {:ok, view, _html} = live(conn, "/alerts/edit/123")
+        open_review_modal(view)
+
+        assert render(view) =~ ~r/Skate detour ID.*100/
       end
     end
 
@@ -855,7 +897,10 @@ defmodule AlertsUIWeb.Components.ReviewModalTest do
         assert render(view) =~ ~r{Supporting information.*supporting information}s
 
         assert view
-               |> element("p.url_label + a[href='http://www.fake.com']", ~r[http://www.fake.com])
+               |> element(
+                 "p.url_label + a[href='http://www.fake.com']",
+                 ~r[http://www.fake.com]
+               )
                |> has_element?()
       end
     end

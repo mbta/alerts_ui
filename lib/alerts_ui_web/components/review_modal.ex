@@ -136,7 +136,9 @@ defmodule AlertsUIWeb.ReviewModal do
         last_edited_by: Map.get(assigns.alert_data, :last_edited_by),
         reminder_times: reminder_times,
         send_notifications: assigns.alert_data.notification_toggle,
-        current_time: DateTimeHelpers.current_time()
+        current_time: DateTimeHelpers.current_time(),
+        skate_detour_id: Map.get(assigns.alert_data, :skate_detour_id),
+        work_order_id: Map.get(assigns.alert_data, :work_order_id)
       )
 
     ~H"""
@@ -361,6 +363,10 @@ defmodule AlertsUIWeb.ReviewModal do
             <% else %>
               <p class="pb-4 italic">None</p>
             <% end %>
+            <p :if={@skate_detour_id} class="font-bold pb-1">Skate detour ID</p>
+            <p :if={@skate_detour_id} class="pb-1">{@skate_detour_id}</p>
+            <p :if={@work_order_id} class="font-bold pb-1">Work order ID</p>
+            <p :if={@work_order_id} class="pb-1">{@work_order_id}</p>
           </div>
         </div>
         <%!-- Sidebar --%>
