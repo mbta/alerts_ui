@@ -225,7 +225,7 @@ defmodule AlertsUIWeb.FilterForm do
       <div class="flex flex-row gap-px items-center [&>:first-child]:rounded-s-sm [&>:last-child]:rounded-e-sm">
         <button
           phx-click={show_modal("alerts-filter-modal")}
-          class={[@button_classes, @active_button_classes]}
+          class={[@button_classes, @active_button_classes, "text-nowrap"]}
           type="button"
         >
           <span class={[
