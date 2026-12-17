@@ -72,34 +72,4 @@ defmodule AlertsUI.AlertValidation.AlertValidator do
       end
     end)
   end
-
-  @spec format_invalid_alerts([invalid_alert_t()], String.t()) :: String.t()
-  # use to format a list of invalid alert structs for logging purposes
-  def format_invalid_alerts(invalid_alerts, error_message_word, mode_word \\ "")
-  def format_invalid_alerts([], _, _), do: "No invalid alerts found"
-
-  def format_invalid_alerts(invalid_alerts, error_message_word, mode_word) do
-    invalid_alert_info =
-      Enum.map(invalid_alerts, fn invalid_alert ->
-        entity_results =
-          [
-            format_entity_strings(invalid_alert.invalid_routes, "Routes"),
-            format_entity_strings(invalid_alert.invalid_stops, "Stops"),
-            format_entity_strings(invalid_alert.invalid_trips, "Trips"),
-            format_entity_strings(invalid_alert.invalid_facilities, "Facilities")
-          ]
-          |> Enum.reject(&is_nil/1)
-
-        "Alert #{invalid_alert.alert_id}:|" <> Enum.join(entity_results, "|")
-      end)
-
-    "SPLUNK: The following #{mode_word}alerts have entities that no longer exist in #{error_message_word} GTFS:|" <>
-      Enum.join(invalid_alert_info, "||")
-  end
-
-  defp format_entity_strings([], _), do: nil
-
-  defp format_entity_strings(items, category) do
-    "#{category}: #{Enum.join(items, ", ")}"
-  end
 end
