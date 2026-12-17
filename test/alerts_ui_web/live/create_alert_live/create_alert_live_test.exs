@@ -2407,5 +2407,103 @@ defmodule AlertsUIWeb.CreateAlertLiveTest do
                )
       end
     end
+
+    @tag :logged_in_user
+    test "if a cause is not in the new mode/effect, show the modal", %{conn: conn} do
+      with_mocks([
+        {RoutesRepo, [],
+         [
+           by_type: fn _ -> [@bus_route] end,
+           get: fn _ -> @bus_route end,
+           get: fn _, _ -> @bus_route end,
+           all: fn _ -> [@bus_route] end
+         ]},
+        {StopsRepo, [],
+         [
+           by_route: fn _, _, _ -> [@stop, @stop_2] end,
+           get_parent: fn _ -> nil end,
+           all: fn ["filter[id]": "place-crtst"], [] -> [@stop_2] end
+         ]},
+        {SchedulesRepo, [], [by_route_ids: fn _, _ -> [] end]},
+        {RoutePatternsRepo, [],
+         [
+           by_route_id: fn _route_id, _opts -> [@route_pattern] end,
+           included_stops_by_route_id: fn _route_id, _ -> [@stop] end
+         ]}
+      ]) do
+        {:ok, view, _html} = live(conn, "/alerts/new")
+        view = get_to_submission_page(conn, view, "Bus", "Delay")
+        render_async(view)
+        assert has_element?(view, "div", "Bus • Delay")
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "_target" => ["alert_data", "cause_detail"],
+          "alert_data" => %{"cause_detail" => "DISABLED_BUS"}
+        })
+
+        view
+        |> element("#route_type_and_effect")
+        |> render_click()
+
+        view
+        |> element("#effect-name-notice-button")
+        |> render_click()
+
+        render_async(view)
+
+        {:ok, document} =
+          view
+          |> render()
+          |> Floki.parse_document()
+
+        assert has_element?(view, "div", "Bus • Notice")
+        refute has_element?(view, "div", "Bus • Delay")
+
+        # The cause should be preserved because Bus Notice also has this option
+        assert document_has_element?(
+                 document,
+                 "option[value=\"DISABLED_BUS\"][selected]"
+               )
+
+        # Now switch to a Subway delay which does not have this cause
+        view
+        |> element("#route_type_and_effect")
+        |> render_click()
+
+        view |> element("#route-type-subway-button") |> render_click()
+
+        view
+        |> element("#effect-name-delay-button")
+        |> render_click()
+
+        html = render_async(view)
+
+        assert html =~ "#change-mode-effect-modal", "Modal should display"
+
+        render_click(view, "accepted_change_mode_effect_modal", %{})
+
+        render_async(view)
+
+        {:ok, _document} =
+          view
+          |> render()
+          |> Floki.parse_document()
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "_target" => ["alert_data", "route_ids"],
+          "alert_data" => %{"route_ids" => [@bus_route.id]}
+        })
+
+        render_async(view)
+
+        open_review_modal(view)
+        html = render_async(view)
+        assert html =~ ~r/Cause.*None/s, "No cause should be listed"
+      end
+    end
   end
 end
