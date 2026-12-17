@@ -337,7 +337,7 @@ defmodule AlertsUIWeb.Helpers.AlertDataBuilder do
     %{banner_sync_toggle: is_nil(alert.banner_text)}
   end
 
-  defp work_order_id(alert, :editing) do
+  defp work_order_id(alert, form_type) when form_type in [:editing, nil] do
     %{
       work_order_id: alert.work_order_id
     }
@@ -345,7 +345,7 @@ defmodule AlertsUIWeb.Helpers.AlertDataBuilder do
 
   defp work_order_id(_alert, _form_type), do: %{work_order_id: nil}
 
-  defp skate_detour_id(alert, :editing) do
+  defp skate_detour_id(alert, form_type) when form_type in [:editing, nil] do
     %{
       skate_detour_id: alert.skate_detour_id
     }
