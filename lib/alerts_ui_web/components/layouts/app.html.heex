@@ -1,4 +1,4 @@
-<div class="flex flex-col md:h-screen">
+<div class="flex flex-col md:h-screen h-full">
   <.application_header
     environment={@environment}
     show_alerts_table={@show_alerts_table}
@@ -6,7 +6,7 @@
     show_bulk_download_page={@show_bulk_download_page}
     current_user={@current_user}
   />
-  <main class="md:overflow-auto">
+  <main class="md:overflow-auto h-full">
     <.live_component
       :if={@current_user}
       module={AlertsUIWeb.ActivityTracker}
