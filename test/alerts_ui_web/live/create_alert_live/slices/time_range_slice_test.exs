@@ -632,6 +632,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
       })
 
       assert render(view) =~ ~s(Effect must end after 05/01/2024, 10:54 AM)
+      refute render(view) =~ ~s(#duration-text)
     end
 
     @tag :logged_in_user
@@ -654,6 +655,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
           "active_period_start" => "2025-03-09T02:30:00"
         }
       })
+
+      refute render(view) =~ ~s(#duration-text)
 
       assert render(view) =~
                ~s(Effect periods cannot start or end during a skipped daylight savings time hour)
@@ -680,6 +683,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
         }
       })
 
+      refute render(view) =~ ~s(#duration-text)
+
       assert render(view) =~
                ~s(Effect periods cannot start or end during a repeated daylight savings time hour)
     end
@@ -704,6 +709,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
           "active_period_end" => "2025-03-09T02:30:00"
         }
       })
+
+      refute render(view) =~ ~s(#duration-text)
 
       assert render(view) =~
                ~s(Effect periods cannot start or end during a skipped daylight savings time hour)
@@ -797,6 +804,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
         }
       })
 
+      refute render(view) =~ ~s(#duration-text)
+
       refute view |> element("#alert_data_active_period_start_date-root-element") |> render() =~
                ~s(Alert start day must match a selected day of the week.)
     end
@@ -813,6 +822,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
           "alert_timing" => "recurring"
         }
       })
+
+      refute render(view) =~ ~s(#duration-text)
 
       assert view |> element("#time_range_view") |> render() =~
                ~s(Select one or more days for alert to recur),
@@ -876,6 +887,24 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
     end
 
     @tag :logged_in_user
+    test "an error in a different form section does not prevent duration text", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/alerts/new")
+      view = get_to_submission_page(conn, view, "Bus", "Delay")
+
+      view
+      |> element("form")
+      |> render_change(%{
+        "alert_data" => %{
+          "header_text" => String.duplicate("a", 256),
+          "header_sync_toggle" => false
+        }
+      })
+
+      assert view |> element("#duration-text") |> render =~
+               ~r/Effect duration: .*until later today \(max.*\)/
+    end
+
+    @tag :logged_in_user
     test "displays error if start invalid", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/alerts/new")
       view = get_to_submission_page(conn, view, "Bus", "Delay")
@@ -888,6 +917,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
       |> element("form")
       |> render_change(%{"alert_data" => %{"active_period_start" => "a"}})
 
+      refute render(view) =~ ~s(#duration-text)
       assert render(view) =~ "Enter a valid datetime"
     end
 
@@ -909,6 +939,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
       |> element("form")
       |> render_change(%{"alert_data" => %{"active_period_end" => "s"}})
 
+      refute render(view) =~ ~s(#duration-text)
       assert render(view) =~ "Enter a valid datetime"
     end
 
@@ -1158,6 +1189,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
           }
         })
 
+        refute render(view) =~ ~s(#duration-text)
         assert view |> render() =~ "Effect must end after"
       end
     end
@@ -1341,6 +1373,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
           }
         })
 
+        refute render(view) =~ ~s(#duration-text)
         assert view |> element("#time_range_view") |> render() =~ "Effect must end after"
 
         assert view |> element("#time_range_view") |> render() =~
