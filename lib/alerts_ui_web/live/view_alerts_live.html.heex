@@ -1,6 +1,6 @@
 <div
   id="view_alerts_live_view"
-  class="p-4 md:flex md:flex-col h-full md:overflow-hidden"
+  class="p-4 flex flex-col h-full md:overflow-hidden"
 >
   <div class="flex flex-col gap-4 lg:flex-row lg:justify-between">
     <.button_primary_link
@@ -26,9 +26,8 @@
     <.pagination meta={@meta} />
     <span class="w-24" />
   </div>
-
   <div
-    class="overflow-x-auto h-full md:overflow-auto"
+    class="overflow-x-auto flex-grow md:overflow-auto"
     phx-hook="ScrollToTop"
     data-scroll-to-top={inspect(@scroll_to_top)}
     data-showing-alert-id={Map.get(assigns, :selected_alert_id, "")}
