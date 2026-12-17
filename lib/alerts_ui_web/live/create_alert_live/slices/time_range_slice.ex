@@ -644,7 +644,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSlice do
       </div>
     </div>
     <div
-      :if={Enum.empty?(@form.errors)}
+      :if={show_duration_text?(@form.errors)}
       class="duration-explanation text-text-secondary"
       id="duration-text"
     >
@@ -752,7 +752,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSlice do
           prevent_empty={true}
         />
         <div
-          :if={Enum.empty?(@form.errors) and @form[:recurrence_days].value not in [[], nil]}
+          :if={show_duration_text?(@form.errors) and @form[:recurrence_days].value not in [[], nil]}
           class="duration-explanation text-text-secondary"
           id="duration-text-recurring"
         >
@@ -761,6 +761,16 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSlice do
       </div>
     </div>
     """
+  end
+
+  defp show_duration_text?([]), do: true
+
+  defp show_duration_text?(form_errors) do
+    # return false if any fields in the form errors
+    # belong to this component's struct.
+    error_keys = Keyword.keys(form_errors)
+    form_keys = Map.keys(%__MODULE__{})
+    !Enum.any?(error_keys, &(&1 in form_keys))
   end
 
   defp next_start_of_service_date(current_time) do
