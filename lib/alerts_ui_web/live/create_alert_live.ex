@@ -619,6 +619,7 @@ defmodule AlertsUIWeb.CreateAlertLive do
       translate_stop_names_and_ids(socket, new_selections)
       |> scroll_stop_list(socket.assigns.first_async_load)
       |> clear_invalid_stops(new_selections)
+      |> clear_invalid_directions(new_selections)
 
     # Always override route_ids — no guard for pre-existing selections; see design spec.
     socket =
@@ -684,6 +685,28 @@ defmodule AlertsUIWeb.CreateAlertLive do
   end
 
   defp clear_invalid_stops(socket, _), do: socket
+
+  defp clear_invalid_directions(socket, %{direction_options: direction_options}) do
+    form = socket.assigns.form
+    direction = form[:direction].value
+    direction_ids = direction_options |> Enum.map(fn d -> elem(d, 1) end)
+
+    if direction in (direction_ids ++ ["default", nil]) do
+      socket
+    else
+      updated_direction = "default"
+
+      updated_source =
+        change(form.source, %{direction: updated_direction})
+
+      socket
+      |> assign(%{form: Phoenix.Component.to_form(updated_source)})
+      # Have to sync the socket again in order to re-fetch with the updated direction
+      |> sync_socket(%{"alert_data" => %{"direction" => updated_direction}})
+    end
+  end
+
+  defp clear_invalid_directions(socket, _), do: socket
 
   def scroll_stop_list(%{assigns: %{form: form}} = socket, true) do
     # scrolls to pre-selected stop if editing
