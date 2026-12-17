@@ -169,4 +169,29 @@ defmodule AlertsUI.AlertValidation.AlertAssociationValidatorTest do
       end
     end
   end
+
+  describe "format invalid alerts/3" do
+    test "formats alerts if no invalid alerts" do
+      assert [] |> AlertAssociationValidator.format_invalid_alerts("current") ==
+               "No invalid alerts found"
+    end
+
+    test "formats alerts correctly" do
+      assert [
+               %{alert_id: "234", invalid_stops: ["2"], invalid_trips: ["1"]},
+               %{alert_id: "123", invalid_stops: ["3", "4"], invalid_trips: []}
+             ]
+             |> AlertAssociationValidator.format_invalid_alerts("current") ==
+               "SPLUNK: The following alerts have entities that are no longer associated with each other in current GTFS:|Alert 234:|Stops: 2|Trips: 1||Alert 123:|Stops: 3, 4"
+    end
+
+    test "format CR alerts correctly" do
+      assert [
+               %{alert_id: "234", invalid_stops: ["2"], invalid_trips: ["1"]},
+               %{alert_id: "123", invalid_stops: ["3", "4"], invalid_trips: []}
+             ]
+             |> AlertAssociationValidator.format_invalid_alerts("current", "Commuter Rail ") ==
+               "SPLUNK: The following Commuter Rail alerts have entities that are no longer associated with each other in current GTFS:|Alert 234:|Stops: 2|Trips: 1||Alert 123:|Stops: 3, 4"
+    end
+  end
 end
