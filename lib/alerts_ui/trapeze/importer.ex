@@ -264,7 +264,10 @@ defmodule AlertsUI.Trapeze.Importer do
         SFTP.source_description().password in [nil, ""] ||
         SFTP.source_description().filename in [nil, ""]
 
-  defp enabled?, do: Application.get_env(:alerts_ui, :trapeze_import?) == true
+  defp enabled? do
+    AlertsUI.config(:environment_name) !== "dev-green"
+    # Application.get_env(:alerts_ui, :trapeze_import?) == true
+  end
 
   defp compare_timestamps(%DateTime{} = created_at, %DateTime{} = closed_timestamp) do
     DateTime.compare(created_at, closed_timestamp)
