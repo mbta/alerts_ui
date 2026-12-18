@@ -540,9 +540,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
 
   @update_selection_targets [
     "direction",
-    "stop_ids",
     "route_ids",
-    "trip_ids",
     "route_search_term",
     "single_route_id",
     "stop_search_term",
