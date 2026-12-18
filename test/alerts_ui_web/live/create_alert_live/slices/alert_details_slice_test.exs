@@ -385,7 +385,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
       render_async(view)
 
       assert view |> element("#alert_data_severity") |> render =~
-               ~s(selected="" value="4">5 - 15 minutes)
+               ~s(selected="" value="4">5-15 minutes)
 
       {:ok, view, _html} = live(conn, "/alerts/edit/234")
       render_async(view)
@@ -1245,7 +1245,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSliceTest do
         assert view
                |> element("#alert_data_header_text")
                |> render_async() =~
-                 "Framingham/Worcester Line Train 595 (#{DateTimeFormatters.friendly_time(@schedule.departure_time)} from South Station) is operating 5 - 15 minutes behind schedule between Courthouse and South Station due to ice in harbor."
+                 "Framingham/Worcester Line Train 595 (#{DateTimeFormatters.friendly_time(@schedule.departure_time)} from South Station) is operating 5-15 minutes behind schedule between Courthouse and South Station due to ice in harbor."
 
         assert view
                |> element("#alert_data_description_text")
