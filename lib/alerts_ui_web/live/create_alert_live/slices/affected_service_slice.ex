@@ -540,9 +540,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
 
   @update_selection_targets [
     "direction",
-    "stop_ids",
     "route_ids",
-    "trip_ids",
     "route_search_term",
     "single_route_id",
     "stop_search_term",
@@ -997,11 +995,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
               filter_field={@form[:stop_search_term]}
               options={if @selections.loading, do: [], else: @selections.stop_id_options}
               loading={@selections.loading}
-              loads_based_on={
-                if show_trips_input?(@form[:combination].value),
-                  do: [@form[:trip_ids].id, @form[:direction].id],
-                  else: [@route_field.id, @form[:direction].id]
-              }
+              loads_based_on={[@route_field.id, @form[:direction].id]}
               no_results={
                 Enum.empty?(@selections.stop_id_options) &&
                   !@disable_stop_input?
