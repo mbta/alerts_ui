@@ -6,6 +6,8 @@ defmodule AlertsUIWeb.PutMetadataInAssigns do
   def put_metadata_in_assigns(conn, _opts) do
     environment = AlertsUI.config(:environment_name)
     full_story_org_id = Application.get_env(:alerts_ui, :full_story_org_id)
+    sentry_org_slug = Application.get_env(:alerts_ui, :sentry_org_slug)
+    IO.inspect(sentry_org_slug, label: "sentry org slug")
 
     %{
       conn
@@ -13,7 +15,8 @@ defmodule AlertsUIWeb.PutMetadataInAssigns do
           conn.assigns
           |> Map.merge(%{
             environment: environment,
-            full_story_org_id: full_story_org_id
+            full_story_org_id: full_story_org_id,
+            sentry_org_slug: sentry_org_slug
           })
     }
   end

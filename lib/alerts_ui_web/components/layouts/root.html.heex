@@ -11,6 +11,7 @@
     <%= if !@conn.assigns[:fullstory_disabled] && @conn.assigns[:full_story_org_id] do %>
       <meta name="fullStoryOrgId" content={@full_story_org_id} />
     <% end %>
+    <meta name="sentryOrgSlug" content={@sentry_org_slug} />
     <.live_title suffix=" - Alerts Manager">
       {assigns[:page_title]}
     </.live_title>

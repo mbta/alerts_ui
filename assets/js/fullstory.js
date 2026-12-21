@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/browser'
+import { fullStoryIntegration } from '@sentry/fullstory'
 import { getMetaContent } from "./utils";
 import { FullStory, init as initFullStory } from "@fullstory/browser";
 
@@ -5,6 +7,7 @@ import { FullStory, init as initFullStory } from "@fullstory/browser";
 const fullStoryOrgId = getMetaContent("fullStoryOrgId");
 const userEmail = getMetaContent("userEmail");
 const userName = getMetaContent("userName");
+
 if (fullStoryOrgId !== null && userEmail !== null && userName != null) {
   console.log("Initializing Fullstory")
   initFullStory({ orgId: fullStoryOrgId });
@@ -16,3 +19,12 @@ if (fullStoryOrgId !== null && userEmail !== null && userName != null) {
     },
   });
 }
+
+// Sentry
+const sentryOrgSlug = getMetaContent("sentryOrgSlug")
+Sentry.init({
+  dsn: '__DSN__',
+  integrations: [
+    fullStoryIntegration(sentryOrgSlug, { client: FullStory })
+  ]
+})
