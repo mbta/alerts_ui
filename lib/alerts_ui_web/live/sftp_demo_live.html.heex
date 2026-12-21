@@ -1,15 +1,24 @@
 <div id="container">
   <form class="flex flex-col items-start" phx-submit="submit">
-    <select name="config_key" class="text-black m-2 p-2">
+    <select name="config_key" class="m-2 p-2 border rounded">
       <option :for={{key, config} <- @configurations} selected={@config_key == key} value={key}>
         {"#{key}: #{config_to_string(config)}"}
       </option>
     </select>
-    <input name="password" class="text-black m-2 p-2" value={@password} placeholder="Password" />
-    <button type="submit" class="m-2 p-2">Submit</button>
-    <section id="sftp_output" class="whitespace-pre font-mono overflow-auto">
-      <span>file_process_datetime | equipment_id | asset_id | description | lines | work_order_id | create_datetime | update_datetime | start_datetime | end_datetime | status</span>
-      <br />{@output}
-    </section>
+    <input
+      name="password"
+      type="password"
+      class="border input rounded m-2 p-2"
+      value={@password}
+      placeholder="Password"
+    />
+    <.button type="submit" class="btn m-2 p-2">Submit</.button>
+    <div
+      id="sftp_output"
+      class="p-4 flex flex-col whitespace-pre w-full font-mono overflow-x-auto"
+    >
+      <span class="font-semibold">file_process_datetime | equipment_id | asset_id | description | lines | work_order_id | create_datetime | update_datetime | start_datetime | end_datetime | status</span>
+      <br /><span>{@output}</span>
+    </div>
   </form>
 </div>
