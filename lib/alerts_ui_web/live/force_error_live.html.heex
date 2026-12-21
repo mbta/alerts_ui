@@ -1,0 +1,17 @@
+<section class="m-12">
+  <script>
+    window.addEventListener("trigger-client-error", () => {
+      throw new Error("Forcing a client side error!")
+    })
+  </script>
+  <.h1 class="mb-0 text-3xl text-text-primary">Force an error</.h1>
+
+  <p>
+    Sometimes it can be useful to force either a server or client side error. Behave responsibly!
+  </p>
+
+  <div class="flex gap-4 mt-4">
+    <.button_danger class="btn" type="button" phx-click={JS.dispatch("trigger-client-error")}>Trigger client side error</.button_danger>
+    <.button_danger class="btn" type="button" phx-click="trigger_server_error">Trigger server side error</.button_danger>
+  </div>
+</section>

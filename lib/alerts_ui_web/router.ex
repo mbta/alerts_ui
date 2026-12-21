@@ -150,6 +150,7 @@ defmodule AlertsUIWeb.Router do
       live("/db", DBPageLive)
       live("/import", IBIImporterLive)
       live("/feature_flags", FeatureFlagsLive)
+      live("/force_error", ForceErrorLive)
     end
   end
 
