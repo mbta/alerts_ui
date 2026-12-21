@@ -119,7 +119,7 @@ You can access your server on your phone by making the following changes:
   - pointed toward:
     - Skate dev
     - Trapeze test
-    - Keycloak dev
+    - Keycloak staging
     - API dev-green
 - dev-orange
   - currently used for test alerts and QA
@@ -127,7 +127,7 @@ You can access your server on your phone by making the following changes:
   - pointed toward: 
     - Skate prod
     - Trapeze prod
-    - Keycloak dev
+    - Keycloak staging
     - API dev
 - staging
   - supposed to be as production-like as possible
