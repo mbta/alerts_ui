@@ -164,10 +164,10 @@ defmodule AlertsUI.Models.SeverityLevel do
   @spec cr_delay_severity_tuples() :: [severity_tuple()]
   def cr_delay_severity_tuples do
     [
-      {"5 - 15 minutes", 4, :WARNING},
-      {"10 - 20 minutes", 5, :WARNING},
-      {"15 - 25 minutes", 6, :SEVERE},
-      {"20 - 30 minutes", 7, :SEVERE},
+      {"5-15 minutes", 4, :WARNING},
+      {"10-20 minutes", 5, :WARNING},
+      {"15-25 minutes", 6, :SEVERE},
+      {"20-30 minutes", 7, :SEVERE},
       {"more than 30 minutes", 8, :SEVERE},
       {"more than 1 hour", 9, :SEVERE}
     ]
@@ -190,7 +190,7 @@ defmodule AlertsUI.Models.SeverityLevel do
       iex> AlertsUI.Models.SeverityLevel.get_severity_tuple(4, 1, "delay")
       {"about 15 minutes", 4, :WARNING}
       iex> AlertsUI.Models.SeverityLevel.get_severity_tuple(4, 2, "delay")
-      {"5 - 15 minutes", 4, :WARNING}
+      {"5-15 minutes", 4, :WARNING}
 
   """
   def get_severity_tuple(code, route_type, effect_name) do
