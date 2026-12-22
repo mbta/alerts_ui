@@ -16,6 +16,8 @@ defmodule AlertsUIWeb.Router do
     plug AlertsUIWeb.Plug.PutFlagsInSessionPlug
   end
 
+  # False positive on put_secure_browser_headers after dynamically adding the sentry header
+  # sobelow_skip ["Config.CSP"]
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
