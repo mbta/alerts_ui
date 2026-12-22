@@ -5,8 +5,8 @@ defmodule AlertsUIWeb.Router do
   import AlertsUIWeb.PutMetadataInAssigns
 
   @redirect_http Application.compile_env(:alerts_ui, :redirect_http?)
-  @sentry_uri Application.compile_env(:alerts_ui, :sentry_dsn, "") |> URI.parse()
-  @sentry_host if @sentry_uri, do: "https://#{@sentry_uri.host}", else: ""
+  # @sentry_uri Application.compile_env(:alerts_ui, :sentry_dsn, "") |> URI.parse()
+  # @sentry_host if @sentry_uri, do: "https://#{@sentry_uri.host}", else: ""
 
   pipeline :redirect_prod_http do
     if @redirect_http do
@@ -32,7 +32,7 @@ defmodule AlertsUIWeb.Router do
     plug :put_secure_browser_headers, %{
       "strict-transport-security" => "max-age=31536000",
       "content-security-policy" =>
-        "default-src 'self'; img-src 'self' https://rs.fullstory.com cdn.mbta.com data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://edge.fullstory.com https://rs.fullstory.com 'unsafe-inline'; connect-src 'self' https://edge.fullstory.com https://rs.fullstory.com #{@sentry_host} 'unsafe-inline';"
+        "default-src 'self'; img-src 'self' https://rs.fullstory.com cdn.mbta.com data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://edge.fullstory.com https://rs.fullstory.com 'unsafe-inline'; connect-src 'self' https://edge.fullstory.com https://rs.fullstory.com *.ingest.sentry.io 'unsafe-inline';"
     }
 
     plug :fetch_current_user
