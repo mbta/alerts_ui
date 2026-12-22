@@ -10,7 +10,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.SystemwideServiceSlice do
   alias AlertsUIWeb.CreateAlertLive.Slice
 
   import AlertsUIWeb.CreateAlertLive.Helpers.Validation,
-    only: [always_validate_required: 3]
+    only: [always_validate_required: 2]
 
   use AlertsUIWeb, :html
 
@@ -39,7 +39,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.SystemwideServiceSlice do
 
     def validate(_service_data, changeset, _params, socket) do
       if socket.assigns.submitted? do
-        always_validate_required(changeset, :service_types, "Select a service type")
+        always_validate_required(changeset, :service_types)
       else
         changeset
       end

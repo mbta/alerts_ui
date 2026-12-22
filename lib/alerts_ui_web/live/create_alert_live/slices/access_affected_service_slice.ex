@@ -14,7 +14,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AccessAffectedServiceSlice do
     only: [get_single_facility_effect_names: 0, humanize_effect_name: 1, facility_types: 1]
 
   import AlertsUIWeb.CreateAlertLive.Helpers.Validation,
-    only: [always_validate_required: 3]
+    only: [always_validate_required: 2]
 
   import Ecto.Changeset, only: [get_field: 2, cast: 3]
   import Phoenix.LiveView, only: [start_async: 3]
@@ -96,9 +96,9 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AccessAffectedServiceSlice do
 
   def validate_changeset(changeset) do
     if single_facility_effect?(changeset) do
-      always_validate_required(changeset, :single_facility_id, "You must select a facility")
+      always_validate_required(changeset, :single_facility_id)
     else
-      always_validate_required(changeset, :facility_ids, "You must select a facility")
+      always_validate_required(changeset, :facility_ids)
     end
   end
 

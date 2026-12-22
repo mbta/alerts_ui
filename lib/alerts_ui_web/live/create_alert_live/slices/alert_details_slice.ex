@@ -64,7 +64,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AlertDetailsSlice do
     alias MBTAV3API.Stops.Stop
     alias Phoenix.LiveView.AsyncResult
 
-    @required_fields %{header_text: "Enter message text"}
+    @required_fields [:header_text]
 
     @cdn_host "cdn.mbta.com"
 

@@ -24,7 +24,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     only: [get_single_route_effect_names: 0, humanize_effect_name: 1, humanize_effect_name: 2]
 
   import AlertsUIWeb.CreateAlertLive.Helpers.Validation,
-    only: [always_validate_required: 3]
+    only: [always_validate_required: 2]
 
   import AlertsUIWeb.CreateAlertLive.Helpers.FakeTrips, only: [maybe_add_fake_trips: 3]
 
@@ -279,9 +279,9 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
       end)
 
     if Changeset.get_field(changeset, :effect_name) in normalized_single_route_effects do
-      always_validate_required(changeset, :single_route_id, "You must select a route")
+      always_validate_required(changeset, :single_route_id)
     else
-      always_validate_required(changeset, :route_ids, "You must select a route")
+      always_validate_required(changeset, :route_ids)
     end
   end
 
@@ -305,12 +305,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
 
     stale_schedules =
       available_schedules
-      |> Enum.filter(&(&1.trip.id in trip_ids))
       |> Enum.filter(fn schedule ->
         time_of_last_arrival =
           DateTime.shift_zone!(schedule.time_of_last_trip_arrival, "America/New_York")
 
-        NaiveDateTime.diff(now, time_of_last_arrival, :minute) > 60
+        schedule.trip.id in trip_ids and
+          NaiveDateTime.diff(now, time_of_last_arrival, :minute) > 60
       end)
 
     if Enum.empty?(stale_schedules) do
@@ -325,7 +325,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     if allow_selecting_all_stops?(changeset) do
       changeset
     else
-      always_validate_required(changeset, :stop_names_and_ids, "Select stop(s)")
+      always_validate_required(changeset, :stop_names_and_ids)
     end
   end
 
@@ -334,7 +334,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     if allow_selecting_all_trips?(changeset) do
       changeset
     else
-      always_validate_required(changeset, :trip_ids, "Select trip(s)")
+      always_validate_required(changeset, :trip_ids)
     end
   end
 

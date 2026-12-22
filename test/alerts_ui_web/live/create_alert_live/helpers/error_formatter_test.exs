@@ -5,8 +5,8 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.ErrorFormatterTest do
   alias AlertsUIWeb.CreateAlertLive.Helpers.ErrorFormatter
 
   describe "parse_field_errors/1" do
-    test "puts errors for fields in correct format from list" do
-      error_list = [facility_ids: {"can't be blank", [validation: :required]}]
+    test "puts errors for fields in correct format from list if empty string" do
+      error_list = [facility_ids: {"", [validation: :required]}]
       result = ErrorFormatter.parse_field_errors(error_list)
 
       assert result == [facility_ids: {"Select facility", [validation: :required]}]
