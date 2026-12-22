@@ -23,8 +23,10 @@ if (fullStoryOrgId !== null && userEmail !== null && userName != null) {
 // Sentry
 const sentryDsn = getMetaContent("sentryDsn")
 const sentryOrgSlug = getMetaContent("sentryOrgSlug")
+const sentryEnv = getMetaContent("sentryEnv")
 Sentry.init({
   dsn: sentryDsn,
+  environment: sentryEnv,
   integrations: [
     fullStoryIntegration(sentryOrgSlug, { client: FullStory })
   ]
