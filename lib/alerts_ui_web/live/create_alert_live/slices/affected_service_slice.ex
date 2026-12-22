@@ -106,6 +106,12 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
         Map.get(socket.assigns, :stops_touched?, false) ->
           AffectedServiceSlice.validate_min_stops(changeset)
 
+        Map.get(socket.assigns, :trips_touched?, false) ->
+          AffectedServiceSlice.validate_trip_arrival(
+            changeset,
+            socket.assigns.selections.available_schedules
+          )
+
         true ->
           changeset
       end
@@ -293,6 +299,27 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     end
   end
 
+  def validate_trip_arrival(changeset, available_schedules) do
+    now = DateTime.utc_now() |> DateTime.shift_zone!("America/New_York")
+    trip_ids = Changeset.get_field(changeset, :trip_ids, [])
+
+    stale_schedules =
+      available_schedules
+      |> Enum.filter(&(&1.trip.id in trip_ids))
+      |> Enum.filter(fn schedule ->
+        time_of_last_arrival =
+          DateTime.shift_zone!(schedule.time_of_last_trip_arrival, "America/New_York")
+
+        NaiveDateTime.diff(now, time_of_last_arrival, :minute) > 60
+      end)
+
+    if Enum.empty?(stale_schedules) do
+      changeset
+    else
+      Changeset.add_error(changeset, :trip_ids, "no")
+    end
+  end
+
   # Some effects (i.e. Bypass) must have stops selected and cannot be 'All Stops'
   defp validate_stops_selected(changeset) do
     if allow_selecting_all_stops?(changeset) do
@@ -338,7 +365,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
   # require a fresh blur before showing the min-stops error again.
   def clear_stops_touched_on_route_change(socket, %{"_target" => ["alert_data", field]})
       when field in @route_fields do
-    assign(socket, :stops_touched?, false)
+    assign(socket, [{:stops_touched?, false}, {:trips_touched?, false}])
   end
 
   def clear_stops_touched_on_route_change(socket, _params), do: socket
@@ -905,6 +932,9 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
         <div
           :if={show_trips_input?(@form[:combination].value)}
           class="flex flex-col justify-start w-full md:w-[25%] md:mr-8"
+          id="trip_ids_selector_wrapper"
+          phx-hook="FocusOutPush"
+          data-focusout-event="trip_selector_blur"
         >
           <.select
             :if={show_directions_input?(@form[:combination].value)}

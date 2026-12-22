@@ -121,6 +121,7 @@ defmodule AlertsUIWeb.CreateAlertLive do
         submitting?: false,
         submitted?: false,
         stops_touched?: false,
+        trips_touched?: false,
         image_preview_size: nil,
         first_async_load: true,
         skate_detours: %AsyncResult{},
@@ -189,6 +190,11 @@ defmodule AlertsUIWeb.CreateAlertLive do
   @impl true
   def handle_event("stop_selector_blur", _params, socket) do
     {:noreply, socket |> assign(:stops_touched?, true) |> sync_socket(%{})}
+  end
+
+  @impl true
+  def handle_event("trip_selector_blur", _params, socket) do
+    {:noreply, socket |> assign(:trips_touched?, true) |> sync_socket(%{})}
   end
 
   @impl true
