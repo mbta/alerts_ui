@@ -28,12 +28,13 @@ defmodule AlertsUIWeb.Router do
     plug :put_root_layout, html: {AlertsUIWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_metadata_in_assigns
+    plug :set_security_headers
 
-    plug :put_secure_browser_headers, %{
-      "strict-transport-security" => "max-age=31536000",
-      "content-security-policy" =>
-        "default-src 'self'; img-src 'self' https://rs.fullstory.com cdn.mbta.com data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://edge.fullstory.com https://rs.fullstory.com 'unsafe-inline'; connect-src 'self' https://edge.fullstory.com https://rs.fullstory.com *.ingest.us.sentry.io 'unsafe-inline';"
-    }
+    # plug :put_secure_browser_headers, %{
+    #   "strict-transport-security" => "max-age=31536000",
+    #   "content-security-policy" =>
+    #     "default-src 'self'; img-src 'self' https://rs.fullstory.com cdn.mbta.com data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://edge.fullstory.com https://rs.fullstory.com 'unsafe-inline'; connect-src 'self' https://edge.fullstory.com https://rs.fullstory.com *.ingest.us.sentry.io 'unsafe-inline';"
+    # }
 
     plug :fetch_current_user
   end
@@ -222,5 +223,24 @@ defmodule AlertsUIWeb.Router do
         title: "AlertsUI"
       }
     }
+  end
+
+  defp set_security_headers(conn, _opts) do
+    sentry_uri = Application.get_env(:alerts_ui, :sentry_dsn, "") |> URI.parse()
+    sentry_host = if sentry_uri.host, do: "https://#{sentry_uri.host}", else: ""
+
+    csp =
+      "default-src 'self'; " <>
+        "img-src 'self' https://rs.fullstory.com cdn.mbta.com data:; " <>
+        "style-src 'self' 'unsafe-inline'; " <>
+        "script-src 'self' https://edge.fullstory.com https://rs.fullstory.com 'unsafe-inline'; " <>
+        "connect-src 'self' https://edge.fullstory.com https://rs.fullstory.com #{sentry_host} 'unsafe-inline';"
+
+    headers = %{
+      "strict-transport-security" => "max-age=31536000",
+      "content-security-policy" => csp
+    }
+
+    Phoenix.Controller.put_secure_browser_headers(conn, headers)
   end
 end
