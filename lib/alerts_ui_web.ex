@@ -56,6 +56,7 @@ defmodule AlertsUIWeb do
         layout: {AlertsUIWeb.Layouts, :app}
 
       on_mount Sentry.LiveViewHook
+      on_mount AlertsUIWeb.SentryHook
 
       unquote(html_helpers())
       unquote(socket_helpers())
