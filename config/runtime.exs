@@ -189,7 +189,7 @@ cond do
       trapeze_sftp_user: System.get_env("TRAPEZE_SFTP_USER", ""),
       trapeze_sftp_password: System.get_env("TRAPEZE_SFTP_PASSWORD", ""),
       trapeze_sftp_filename: System.get_env("TRAPEZE_SFTP_FILENAME", ""),
-      trapeze_import?: true,
+      trapeze_import?: false,
       s3_bucket_name: System.get_env("S3_BUCKET_NAME", ""),
       s3_bucket_prefix: System.get_env("S3_BUCKET_PREFIX", ""),
       sentry_env: System.get_env("SENTRY_ENV")
