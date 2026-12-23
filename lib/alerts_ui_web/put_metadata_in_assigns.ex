@@ -5,9 +5,9 @@ defmodule AlertsUIWeb.PutMetadataInAssigns do
 
   def put_metadata_in_assigns(conn, _opts) do
     environment = AlertsUI.config(:environment_name)
-    full_story_org_id = Application.get_env(:alerts_ui, :full_story_org_id)
-    sentry_org_slug = Application.get_env(:alerts_ui, :sentry_org_slug)
-    sentry_dsn = Application.get_env(:alerts_ui, :sentry_dsn)
+    full_story_org_id = AlertsUI.config(:full_story_org_id, nil)
+    sentry_org_slug = AlertsUI.config(:sentry_org_slug, nil)
+    sentry_dsn = AlertsUI.config(:sentry_dsn, nil)
 
     %{
       conn
