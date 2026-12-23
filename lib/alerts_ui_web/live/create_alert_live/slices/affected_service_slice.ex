@@ -300,7 +300,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
   end
 
   def validate_trip_arrival(changeset, available_schedules) do
-    now = DateTime.utc_now() |> DateTime.shift_zone!("America/New_York")
+    now = DateTime.now!("America/New_York")
     trip_ids = Changeset.get_field(changeset, :trip_ids, [])
 
     stale_schedules =
@@ -316,7 +316,11 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     if Enum.empty?(stale_schedules) do
       changeset
     else
-      Changeset.add_error(changeset, :trip_ids, "no")
+      Changeset.add_error(
+        changeset,
+        :trip_ids,
+        "Select a trip with a more recent arrival time"
+      )
     end
   end
 

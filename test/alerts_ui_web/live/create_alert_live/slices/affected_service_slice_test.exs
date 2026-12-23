@@ -1379,6 +1379,56 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSliceTest do
     end
 
     @tag :logged_in_user
+    test "shows inline error when the trip selector is blurred with stale trip",
+         %{conn: conn} do
+      now = DateTime.add(@schedule_future.arrival_time, 65, :minute)
+
+      with_mocks([
+        {RoutesRepo, [], [by_type: fn _ -> [@route] end, get: fn _, _ -> @route end]},
+        {SchedulesRepo, [],
+         by_route_ids: fn _, _ -> [@schedule_future, @schedule_future] end,
+         end_of_rating: fn -> Date.add(@todays_date, 1) end},
+        {DateTime, [:passthrough], [now!: fn "America/New_York" -> now end]}
+      ]) do
+        {:ok, view, _html} = live(conn, "/alerts/new")
+        view = get_to_submission_page(conn, view, "Commuter Rail", "Cancellation")
+        render_async(view)
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "_target" => ["alert_data", "route_ids"],
+          "alert_data" => %{"route_ids" => [@route.id]}
+        })
+
+        render_async(view)
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "alert_data" => %{
+            "trip_ids" => [@schedule_future.trip.id]
+          }
+        })
+
+        refute render(view) =~ "Select a trip with a more recent last arrival times"
+
+        assert has_element?(
+                 view,
+                 ~s(div#trip_ids_selector_wrapper[phx-hook="FocusOutPush"][data-focusout-event="trip_selector_blur"])
+               )
+
+        render_hook(view, "trip_selector_blur", %{})
+
+        assert has_element?(
+                 view,
+                 "p.text-text-error",
+                 "Select a trip with a more recent arrival time"
+               )
+      end
+    end
+
+    @tag :logged_in_user
     test "shows flash error on review attempt with exactly one stop selected for suspension",
          %{conn: conn} do
       with_mocks([
