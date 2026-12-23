@@ -292,12 +292,9 @@ Hooks.FilterSelect = {
 
 Hooks.FullstorySync = {
   async mounted() {
-    console.log('fullstory sync')
     if (!isInitialized()) return;
-    console.log('is initialized!')
     try {
       const url = await Fullstory("getSessionAsync", { format: "url.now" });
-      console.log({ url })
       if (url) {
         this.pushEvent("set_fullstory_url", { url });
       }

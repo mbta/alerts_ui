@@ -1,16 +1,15 @@
 defmodule AlertsUIWeb.SentryHook do
   import Phoenix.LiveView
-  require Logger
 
   def on_mount(:default, _params, _session, socket) do
     if connected?(socket) do
       connect_params = get_connect_params(socket)
       fs_url = connect_params["fullstory_url"]
-      Logger.info("Fullstory URL: #{fs_url}")
 
       set_sentry_context(socket, fs_url)
 
-      # FS initializes async, so this handles the event when FS is initialized (Hooks.FullstorySync)
+      # FS initializes async. We use Hooks.FullstorySync to call this event when the FS URL is ready
+      # and then we can pass it to the sentry context
       socket =
         attach_hook(socket, :fullstory_sync, :handle_event, fn
           "set_fullstory_url", %{"url" => url}, socket ->
@@ -28,8 +27,6 @@ defmodule AlertsUIWeb.SentryHook do
   end
 
   defp set_sentry_context(socket, fs_url) do
-    Logger.info("Setting sentry context with fs url #{fs_url}")
-
     Sentry.Context.set_tags_context(%{
       fullstory_url: fs_url || "unavailable"
     })
