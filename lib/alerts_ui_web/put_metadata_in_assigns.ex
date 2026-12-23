@@ -8,7 +8,6 @@ defmodule AlertsUIWeb.PutMetadataInAssigns do
     full_story_org_id = Application.get_env(:alerts_ui, :full_story_org_id)
     sentry_org_slug = Application.get_env(:alerts_ui, :sentry_org_slug)
     sentry_dsn = Application.get_env(:alerts_ui, :sentry_dsn)
-    sentry_env = Application.get_env(:alerts_ui, :sentry_env)
 
     %{
       conn
@@ -18,8 +17,7 @@ defmodule AlertsUIWeb.PutMetadataInAssigns do
             environment: environment,
             full_story_org_id: full_story_org_id,
             sentry_org_slug: sentry_org_slug,
-            sentry_dsn: sentry_dsn,
-            sentry_env: sentry_env
+            sentry_dsn: sentry_dsn
           })
     }
   end

@@ -23,7 +23,7 @@ if (fullStoryOrgId !== null && userEmail !== null && userName != null) {
 // Sentry
 const sentryDsn = getMetaContent("sentryDsn")
 const sentryOrgSlug = getMetaContent("sentryOrgSlug")
-const sentryEnv = getMetaContent("sentryEnv")
+const sentryEnv = getMetaContent("environment")
 Sentry.init({
   dsn: sentryDsn,
   environment: sentryEnv,
