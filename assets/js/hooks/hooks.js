@@ -298,9 +298,9 @@ Hooks.FullstorySync = {
     try {
       const url = await Fullstory("getSessionAsync", { format: "url.now" });
       console.log({ url })
-      // if (url) {
-      //   this.pushEvent("set_fullstory_url", { url });
-      // }
+      if (url) {
+        this.pushEvent("set_fullstory_url", { url });
+      }
     } catch (_err) {
       // ignore, might be blocked by ad-blockers or network failure
     }
