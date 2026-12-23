@@ -1,4 +1,7 @@
 defmodule AlertsUIWeb.SentryHook do
+  @moduledoc """
+  Hook to add the user context and Fullstory URL to sentry
+  """
   import Phoenix.LiveView
 
   def on_mount(:default, _params, _session, socket) do

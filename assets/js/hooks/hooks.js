@@ -290,6 +290,7 @@ Hooks.FilterSelect = {
   },
 };
 
+// Waits for Fullstory to be initialized, then sends the session's URL to be stored on the socket
 Hooks.FullstorySync = {
   async mounted() {
     if (!isInitialized()) return;
