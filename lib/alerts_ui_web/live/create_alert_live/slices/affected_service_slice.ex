@@ -24,7 +24,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     only: [get_single_route_effect_names: 0, humanize_effect_name: 1, humanize_effect_name: 2]
 
   import AlertsUIWeb.CreateAlertLive.Helpers.Validation,
-    only: [always_validate_required: 3]
+    only: [always_validate_required: 2]
 
   import AlertsUIWeb.CreateAlertLive.Helpers.FakeTrips, only: [maybe_add_fake_trips: 3]
 
@@ -101,10 +101,16 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     def validate(_service_data, changeset, _params, socket) do
       cond do
         socket.assigns.submitting? ->
-          AffectedServiceSlice.validate_changeset(changeset)
+          AffectedServiceSlice.validate_changeset(changeset, socket.assigns.selections)
 
         Map.get(socket.assigns, :stops_touched?, false) ->
           AffectedServiceSlice.validate_min_stops(changeset)
+
+        Map.get(socket.assigns, :trips_touched?, false) ->
+          AffectedServiceSlice.validate_trip_arrival(
+            changeset,
+            Map.get(socket.assigns.selections, :available_schedules, [])
+          )
 
         true ->
           changeset
@@ -114,7 +120,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     def assigns(_service_data, socket, params) do
       socket =
         socket
-        |> AffectedServiceSlice.clear_stops_touched_on_route_change(params)
+        |> AffectedServiceSlice.clear_items_touched_on_route_change(params)
         |> AffectedServiceSlice.async_assign_selections(params)
 
       form = socket.assigns.form
@@ -249,7 +255,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     |> ensure_modal_date()
   end
 
-  def validate_changeset(changeset) do
+  def validate_changeset(changeset, selections) do
     # Validate route first
     changeset =
       changeset
@@ -261,6 +267,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     else
       changeset
       |> validate_min_stops()
+      |> validate_trip_arrival(Map.get(selections, :available_schedules, []))
       |> validate_stops_selected()
       |> validate_trips_selected()
     end
@@ -273,9 +280,9 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
       end)
 
     if Changeset.get_field(changeset, :effect_name) in normalized_single_route_effects do
-      always_validate_required(changeset, :single_route_id, "You must select a route")
+      always_validate_required(changeset, :single_route_id)
     else
-      always_validate_required(changeset, :route_ids, "You must select a route")
+      always_validate_required(changeset, :route_ids)
     end
   end
 
@@ -293,12 +300,37 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     end
   end
 
+  def validate_trip_arrival(changeset, available_schedules) do
+    now = DateTime.now!("America/New_York")
+    trip_ids = Changeset.get_field(changeset, :trip_ids, [])
+
+    stale_schedules =
+      available_schedules
+      |> Enum.filter(fn schedule ->
+        time_of_last_arrival =
+          DateTime.shift_zone!(schedule.time_of_last_trip_arrival, "America/New_York")
+
+        schedule.trip.id in trip_ids and
+          NaiveDateTime.diff(now, time_of_last_arrival, :minute) > 60
+      end)
+
+    if Enum.empty?(stale_schedules) do
+      changeset
+    else
+      Changeset.add_error(
+        changeset,
+        :trip_ids,
+        "Select a trip with a more recent arrival time"
+      )
+    end
+  end
+
   # Some effects (i.e. Bypass) must have stops selected and cannot be 'All Stops'
   defp validate_stops_selected(changeset) do
     if allow_selecting_all_stops?(changeset) do
       changeset
     else
-      always_validate_required(changeset, :stop_names_and_ids, "Select stop(s)")
+      always_validate_required(changeset, :stop_names_and_ids)
     end
   end
 
@@ -307,7 +339,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     if allow_selecting_all_trips?(changeset) do
       changeset
     else
-      always_validate_required(changeset, :trip_ids, "Select trip(s)")
+      always_validate_required(changeset, :trip_ids)
     end
   end
 
@@ -333,15 +365,15 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
 
   @route_fields ["route_ids", "single_route_id"]
 
-  # Changing the route clears the stop selection (see clear_selections_on_change/2),
+  # Changing the route clears the stop and trip selection (see clear_selections_on_change/2),
   # so a prior blur on the old selection shouldn't keep validating the new one live —
   # require a fresh blur before showing the min-stops error again.
-  def clear_stops_touched_on_route_change(socket, %{"_target" => ["alert_data", field]})
+  def clear_items_touched_on_route_change(socket, %{"_target" => ["alert_data", field]})
       when field in @route_fields do
-    assign(socket, :stops_touched?, false)
+    assign(socket, [{:stops_touched?, false}, {:trips_touched?, false}])
   end
 
-  def clear_stops_touched_on_route_change(socket, _params), do: socket
+  def clear_items_touched_on_route_change(socket, _params), do: socket
 
   def async_assign_selections(%{assigns: %{} = assigns} = socket, params) do
     if update_selections?(params) do
@@ -905,6 +937,9 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
         <div
           :if={show_trips_input?(@form[:combination].value)}
           class="flex flex-col justify-start w-full md:w-[25%] md:mr-8"
+          id="trip_ids_selector_wrapper"
+          phx-hook="FocusOutPush"
+          data-focusout-event="trip_selector_blur"
         >
           <.select
             :if={show_directions_input?(@form[:combination].value)}

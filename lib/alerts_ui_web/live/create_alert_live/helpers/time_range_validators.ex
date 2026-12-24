@@ -14,7 +14,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.TimeRangeValidators do
   import AlertsUI.Helpers.Recurrence, only: [number_to_day: 1]
 
   import AlertsUIWeb.CreateAlertLive.Helpers.Validation,
-    only: [always_validate_required: 3]
+    only: [always_validate_required: 2]
 
   def validate_cast_datetimes(changeset, params) do
     alert_params = Map.get(params, "alert_data", %{})
@@ -226,7 +226,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.TimeRangeValidators do
 
     if timing in [:recurring, "recurring"] do
       changeset
-      |> always_validate_required(:recurrence_days, "Select one or more days for alert to recur")
+      |> always_validate_required(:recurrence_days)
     else
       changeset
     end

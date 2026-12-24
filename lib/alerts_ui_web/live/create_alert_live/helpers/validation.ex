@@ -16,7 +16,13 @@ defmodule AlertsUIWeb.CreateAlertLive.Helpers.Validation do
     end)
   end
 
-  def always_validate_required(changeset, field, message) do
+  def always_validate_required(changeset, fields) when is_list(fields) do
+    Enum.reduce(fields, changeset, fn field, acc ->
+      always_validate_required(acc, field)
+    end)
+  end
+
+  def always_validate_required(changeset, field, message \\ "") do
     case get_field(changeset, field) do
       missing when missing in @missing -> add_error(changeset, field, message)
       _ -> changeset

@@ -12,7 +12,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.StopRouteServiceSlice do
   alias AlertsUIWeb.CreateAlertLive.Slice
 
   import AlertsUIWeb.CreateAlertLive.Helpers.Validation,
-    only: [always_validate_required: 3]
+    only: [always_validate_required: 2]
 
   import Ecto.Changeset
   import Phoenix.LiveView, only: [start_async: 3]
@@ -74,7 +74,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.StopRouteServiceSlice do
     def validate(_service_data, changeset, _params, socket) do
       if socket.assigns.submitting? do
         changeset
-        |> always_validate_required(:stop_names_and_ids, "Select stop(s)")
+        |> always_validate_required(:stop_names_and_ids)
         |> maybe_validate_route()
       else
         changeset
@@ -92,7 +92,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.StopRouteServiceSlice do
     defp maybe_validate_route(changeset) do
       if changeset.errors === [] do
         changeset
-        |> always_validate_required(:route_ids, "You must select a route")
+        |> always_validate_required(:route_ids)
       else
         changeset
       end

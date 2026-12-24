@@ -87,7 +87,6 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.SystemwideServiceSliceTest do
       |> render_change(%{"alert_data" => %{"service_types" => ["a"]}})
 
       view |> element("button#review", "Review and submit") |> render_click()
-
       assert render(view) =~ "Select a service type"
     end
 
