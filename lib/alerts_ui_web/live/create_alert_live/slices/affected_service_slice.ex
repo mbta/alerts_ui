@@ -101,7 +101,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     def validate(_service_data, changeset, _params, socket) do
       cond do
         socket.assigns.submitting? ->
-          AffectedServiceSlice.validate_changeset(changeset)
+          AffectedServiceSlice.validate_changeset(changeset, socket.assigns.selections)
 
         Map.get(socket.assigns, :stops_touched?, false) ->
           AffectedServiceSlice.validate_min_stops(changeset)
@@ -109,7 +109,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
         Map.get(socket.assigns, :trips_touched?, false) ->
           AffectedServiceSlice.validate_trip_arrival(
             changeset,
-            socket.assigns.selections.available_schedules
+            Map.get(socket.assigns.selections, :available_schedules, [])
           )
 
         true ->
@@ -120,7 +120,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     def assigns(_service_data, socket, params) do
       socket =
         socket
-        |> AffectedServiceSlice.clear_stops_touched_on_route_change(params)
+        |> AffectedServiceSlice.clear_items_touched_on_route_change(params)
         |> AffectedServiceSlice.async_assign_selections(params)
 
       form = socket.assigns.form
@@ -255,7 +255,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     |> ensure_modal_date()
   end
 
-  def validate_changeset(changeset) do
+  def validate_changeset(changeset, selections) do
     # Validate route first
     changeset =
       changeset
@@ -267,6 +267,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
     else
       changeset
       |> validate_min_stops()
+      |> validate_trip_arrival(Map.get(selections, :available_schedules, []))
       |> validate_stops_selected()
       |> validate_trips_selected()
     end
@@ -310,7 +311,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
           DateTime.shift_zone!(schedule.time_of_last_trip_arrival, "America/New_York")
 
         schedule.trip.id in trip_ids and
-          NaiveDateTime.diff(now, time_of_last_arrival, :minute) > 60
+          NaiveDateTime.diff(now, time_of_last_arrival, :minute) > 5
       end)
 
     if Enum.empty?(stale_schedules) do
@@ -364,15 +365,15 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
 
   @route_fields ["route_ids", "single_route_id"]
 
-  # Changing the route clears the stop selection (see clear_selections_on_change/2),
+  # Changing the route clears the stop and trip selection (see clear_selections_on_change/2),
   # so a prior blur on the old selection shouldn't keep validating the new one live —
   # require a fresh blur before showing the min-stops error again.
-  def clear_stops_touched_on_route_change(socket, %{"_target" => ["alert_data", field]})
+  def clear_items_touched_on_route_change(socket, %{"_target" => ["alert_data", field]})
       when field in @route_fields do
     assign(socket, [{:stops_touched?, false}, {:trips_touched?, false}])
   end
 
-  def clear_stops_touched_on_route_change(socket, _params), do: socket
+  def clear_items_touched_on_route_change(socket, _params), do: socket
 
   def async_assign_selections(%{assigns: %{} = assigns} = socket, params) do
     if update_selections?(params) do
