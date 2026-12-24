@@ -70,6 +70,9 @@ There are some useful flags you can add at the end of that command:
 * `--grep-invert @mutating` to run the tests _not_ tagged with `@mutating`
 * `--ui` to run with the UI (good for debugging and developing tests)
 
+### Running formatting and linting
+- `mix check`
+
 ### Splunk logs
 
 Any log lines prepended with `SPLUNK:` have Splunk alerts/alarms searching for the exact wording of the log. Please do not change these without modifiying the relevant Splunk alerts.
@@ -94,6 +97,16 @@ You can access your server on your phone by making the following changes:
 - Look up your local IP address. On OSX: `ipconfig getifaddr en0`
 - On any device connected to your network, visit `{ip_address}:4010`
 
+### Notes on Testing
+
+- We use [ex machina](https://ex-machina.hexdocs.pm) and [mock](https://github.com/jjh42/mock) in our unit tests. Ex machina makes it easy
+to build a given struct using a factory and optionally put it in the database for testing. The factories are defined in `test/support/factory.ex`. Mock can mock out any function, and also lets you assert whether the mock was called. We try to mock out all external API calls so our tests don't depend on anything from the outside.
+- We also have integration tests with [playwright](https://www.npmjs.com/package/playwright). See above for how to run them.
+
+### Notes on Configuration
+
+`prod.exs` in `/config` and `config_env() == :prod` in `runtime.exs` run for all deployed environments, so if you want a config that is just for a subset of deployed environments, you have to specify that. However, in deployed environments, env vars can only be read in `runtime.exs`, and those are the only way to find out which environment we're currently in. If you try to read them in config.exs during compile time, they won't be available when you deploy. You can use the `SENTRY_ENV` environment variable to find out the name of the current environment when writing config in `runtime.exs`.
+If you need to find out the current deployed environment in the app code, use `AlertsUI.config(:environment_name)`, because we try to avoid reading env vars directly in the code.
 
 ## Debugging/special routes
 
@@ -103,13 +116,17 @@ You can access your server on your phone by making the following changes:
 
 - Oban dashboard: `/oban`
 
-- Client side flags: `/_flags`- mediated by Laboratory library (check `mix.exs` for github if you need docs)
+- Components: `/components`- you can go here and see all our colors and selectors and such
 
-- Server side flags: `/feature_flags`- these are hand rolled. To create one, call `FeatureFlags.enabled?("my_flag_name")` anywhere, and if the flag doesn't exist it will be created and put in the database. You can then go ot the `/feature_flags` route to toggle it on and off for the whole environment. It will be set to `false` by default.
+- Client side flags: `/_flags`- mediated by the [Laboratory](https://github.com/mbta/laboratory) library
 
 - DB viewer: `/db`
 
-- Version: `/_version` shows currently deployed version, must be developer to view
+- Skate detour viewer: `/detours_viewer`, or `/detours_viewer_json` for raw json
+
+- Version: `/_version` shows currently deployed version
+
+Note: most of these are role restricted
 
 ## Our Environments
 
@@ -148,5 +165,3 @@ You can access your server on your phone by making the following changes:
     - Keycloak prod
     - API prod
 
-  
-You can use the `SENTRY_ENV` environment variable to find out the name of the current environment. Note that `prod.exs` in `/config` runs for all deployed environments, so if you want a config that is just for a subset of deployed environments, you have to specify that.
