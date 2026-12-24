@@ -12,6 +12,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@fullstory/browser": "^2.0.6"
+    "@fullstory/browser": "^2.0.6",
+    "@sentry/browser": "^11.29.0",
+    "@sentry/fullstory": "^5.0.0"
   }
 }

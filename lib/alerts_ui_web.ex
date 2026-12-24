@@ -55,6 +55,9 @@ defmodule AlertsUIWeb do
       use Phoenix.LiveView,
         layout: {AlertsUIWeb.Layouts, :app}
 
+      on_mount Sentry.LiveViewHook
+      on_mount AlertsUIWeb.SentryHook
+
       unquote(html_helpers())
       unquote(socket_helpers())
     end
