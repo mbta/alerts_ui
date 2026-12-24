@@ -971,6 +971,44 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.TimeRangeSliceTest do
     end
 
     @tag :logged_in_user
+    test "no errors when creating a 'when work order is closed' in the future for Elevator alerts",
+         %{
+           conn: conn
+         } do
+      with_mock(FacilitiesRepo,
+        get_by_type: fn _types, _opts -> [@facility] end,
+        get: fn _id -> @facility end
+      ) do
+        {:ok, view, _html} = live(conn, "/alerts/new")
+        view = get_to_submission_page(conn, view, "Facility", "Elevator closure")
+        render_async(view)
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "alert_data" => %{
+            "active_period_start_specifier" => "custom",
+            "single_facility_id" => @facility.id,
+            "active_period_end_specifier" => "when_work_order_is_closed"
+          }
+        })
+
+        view
+        |> element("form")
+        |> render_change(%{
+          "alert_data" => %{
+            "active_period_start" => DateTime.utc_now() |> DateTime.add(1, :day)
+          }
+        })
+
+        render_async(view)
+
+        open_review_modal(view)
+        assert view |> element("#review-modal-container", "Create new alert") |> has_element?
+      end
+    end
+
+    @tag :logged_in_user
     test "valid creating form with future custom times shows no errors", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/alerts/new")
       view = get_to_submission_page(conn, view, "Bus", "Delay")
