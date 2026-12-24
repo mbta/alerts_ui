@@ -311,7 +311,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
           DateTime.shift_zone!(schedule.time_of_last_trip_arrival, "America/New_York")
 
         schedule.trip.id in trip_ids and
-          NaiveDateTime.diff(now, time_of_last_arrival, :minute) > 5
+          NaiveDateTime.diff(now, time_of_last_arrival, :minute) > 60
       end)
 
     if Enum.empty?(stale_schedules) do
