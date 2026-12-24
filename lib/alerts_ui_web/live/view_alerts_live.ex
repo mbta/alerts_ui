@@ -748,7 +748,9 @@ defmodule AlertsUIWeb.ViewAlertsLive do
   defp format_end_time(_, :ESTIMATED, _), do: "later today"
   defp format_end_time(_, _, _), do: ""
 
-  def danger_text(active_period_end, closed_timestamp) do
+  def danger_text(_, _, :ESTIMATED), do: "text-text-danger"
+
+  def danger_text(active_period_end, closed_timestamp, _) do
     if DateTimeHelpers.will_be_ending_today?(active_period_end, closed_timestamp) do
       "text-text-danger"
     else
