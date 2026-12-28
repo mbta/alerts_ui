@@ -32,17 +32,20 @@
             </span>
 
             <.link
-              :if={Map.get(@match_map, detour.id).status in ["Match", "Mismatch"]}
+              :if={alert_id = get_in(@match_map, [detour.id, :alert_id])}
               class="text-primary hover:text-primary-hover hover:underline"
-              href={~p"/alerts/edit/#{Map.get(@match_map, detour.id).alert_id}"}
+              href={~p"/alerts/edit/#{alert_id}"}
               target="_blank"
-            >Alert #{Map.get(@match_map, detour.id).alert_id}</.link>
+            >Alert #{alert_id}</.link>
             <.link
               :if={Map.get(@match_map, detour.id).status == "No match"}
               class="text-primary hover:text-primary-hover hover:underline"
               href={~p"/alerts/new/bus/detour"}
               target="_blank"
             >Create alert</.link>
+            <p :if={msg = get_in(@match_map, [detour.id, :message])} class="mt-1">
+              {msg}
+            </p>
           </td>
         </tr>
       </tbody>

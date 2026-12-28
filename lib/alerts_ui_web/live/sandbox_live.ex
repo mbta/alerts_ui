@@ -6,10 +6,11 @@ defmodule AlertsUIWeb.SandboxLive do
   use AlertsUIWeb, :live_view
   alias AlertsUI.SkateDetours.GetDetours
   alias AlertsUI.Alerts
+  alias AlertsUI.Models.AlertLifecycle
 
   @impl true
   def mount(_params, _session, socket) do
-    detours = GetDetours.get_detours(true, true) |> IO.inspect()
+    detours = GetDetours.get_detours(true, true)
 
     alerts =
       Alerts.list_all_open()
@@ -17,7 +18,7 @@ defmodule AlertsUIWeb.SandboxLive do
         alert.primary_service_type == "3" and alert.effect_name == "Detour"
       end)
 
-    match_map = match_map(detours, alerts) |> IO.inspect()
+    match_map = match_map(detours, alerts)
 
     {:ok, assign(socket, %{page_title: "Sandbox", detours: detours, match_map: match_map})}
   end
@@ -47,12 +48,16 @@ defmodule AlertsUIWeb.SandboxLive do
         fn %{
              alert_id: alert_id,
              informed_entity: informed_entities,
-             alert_lifecycle: alert_lifecycle
+             active_period_start: active_period_start
            } = alert ->
           routes = Enum.map(informed_entities, fn ie -> ie.route_id end)
           directions = Enum.map(informed_entities, fn ie -> ie.direction_id end)
 
           route_match? = route_id in routes
+
+          # does this only populate in the feed?
+          alert_lifecycle = alert.active_period_start |> AlertLifecycle.get_alert_lifecycle()
+
           direction_match? = direction_id in directions
 
           if route_match? and direction_match? do
@@ -65,17 +70,27 @@ defmodule AlertsUIWeb.SandboxLive do
             stop_overlap_count = detour_stops |> MapSet.intersection(alert_stops) |> MapSet.size()
             detour_stops_count = detour_stops |> MapSet.size()
 
-            status =
+            result =
               cond do
-                connections_conflict? -> "Mismatch"
-                # alert_lifecycle == "UPCOMING" -> "Mismatch"
-                stop_overlap_count == detour_stops_count -> "Match"
-                stop_overlap_count > 0 -> "Mismatch"
-                true -> nil
+                connections_conflict? ->
+                  %{status: "Mismatch", message: "Connection points conflict"}
+
+                alert_lifecycle == :UPCOMING ->
+                  %{status: "Mismatch", message: "Matching alert is upcoming"}
+
+                stop_overlap_count == detour_stops_count ->
+                  %{status: "Match", message: nil}
+
+                stop_overlap_count > 0 ->
+                  %{status: "Mismatch", message: "Stops do not overlap perfectly"}
+
+                true ->
+                  nil
               end
 
-            if status do
-              %{status: status, alert_id: alert_id}
+            if result do
+              %{status: status, message: message} = result
+              %{status: status, alert_id: alert_id, message: message}
             end
           end
         end
