@@ -20,7 +20,21 @@ defmodule AlertsUIWeb.SandboxLive do
 
     match_map = match_map(detours, alerts)
 
-    {:ok, assign(socket, %{page_title: "Sandbox", detours: detours, match_map: match_map})}
+    {:ok,
+     assign(socket, %{
+       page_title: "Sandbox",
+       detours: detours,
+       match_map: match_map,
+       active_detour: nil
+     })}
+  end
+
+  @impl true
+  def handle_event("click_detour", %{"id" => detour_id}, socket) do
+    active_detour =
+      socket.assigns.detours |> Enum.find(fn detour -> "#{detour.id}" == detour_id end)
+
+    {:noreply, socket |> assign(active_detour: active_detour)}
   end
 
   def match_map(detours, alerts) do

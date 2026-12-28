@@ -15,8 +15,13 @@
         </tr>
       </thead>
       <tbody>
-        <tr :for={detour <- @detours} class="hover:bg-secondary">
-          <td>{detour.reason}</td>
+        <tr
+          :for={detour <- @detours}
+          class="hover:bg-secondary cursor-pointer"
+          phx-click="click_detour"
+          phx-value-id={detour.id}
+        >
+          <td>{detour.id}</td>
           <td>{detour.route_id}</td>
           <td>{Map.get(%{0 => "Outbound", 1 => "Inbound"}, detour.direction_id)}</td>
           <td>
@@ -52,5 +57,8 @@
         </tr>
       </tbody>
     </table>
+    <div :if={@active_detour}>
+      {@active_detour.id}
+    </div>
   </div>
 </section>
