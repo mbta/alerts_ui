@@ -49,14 +49,14 @@ defmodule AlertsUIWeb.SandboxLive do
              alert_id: alert_id,
              informed_entity: informed_entities,
              active_period_start: active_period_start
-           } = alert ->
+           } = _alert ->
           routes = Enum.map(informed_entities, fn ie -> ie.route_id end)
           directions = Enum.map(informed_entities, fn ie -> ie.direction_id end)
 
           route_match? = route_id in routes
 
           # does this only populate in the feed?
-          alert_lifecycle = alert.active_period_start |> AlertLifecycle.get_alert_lifecycle()
+          alert_lifecycle = active_period_start |> AlertLifecycle.get_alert_lifecycle()
 
           direction_match? = direction_id in directions
 

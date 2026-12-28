@@ -15,7 +15,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr :for={detour <- @detours}>
+        <tr :for={detour <- @detours} class="hover:bg-secondary">
           <td>{detour.reason}</td>
           <td>{detour.route_id}</td>
           <td>{Map.get(%{0 => "Outbound", 1 => "Inbound"}, detour.direction_id)}</td>
@@ -35,12 +35,14 @@
               :if={alert_id = get_in(@match_map, [detour.id, :alert_id])}
               class="text-primary hover:text-primary-hover hover:underline"
               href={~p"/alerts/edit/#{alert_id}"}
+              onclick="event.stopPropagation()"
               target="_blank"
             >Alert #{alert_id}</.link>
             <.link
               :if={Map.get(@match_map, detour.id).status == "No match"}
               class="text-primary hover:text-primary-hover hover:underline"
               href={~p"/alerts/new/bus/detour"}
+              onclick="event.stopPropagation()"
               target="_blank"
             >Create alert</.link>
             <p :if={msg = get_in(@match_map, [detour.id, :message])} class="mt-1">
