@@ -121,7 +121,7 @@ defmodule AlertsUI.MixProject do
       {:map_diff, "~> 1.3.4"},
       {:mbta_v3_api, git: "https://github.com/mbta/mbta_v3_api.git", branch: "main"},
       # Mock needs a newer version of meck to compile in erlang 29
-      {:meck, "~> 1.2.0", only: :test, override: true},
+      {:meck, "~> 1.3.0", only: :test, override: true},
       {:mock, "~> 0.3.9", only: :test},
       {:nimble_csv, "~> 1.3.0"},
       {:oban, "~> 2.16"},
