@@ -6,7 +6,7 @@
     show_bulk_download_page={@show_bulk_download_page}
     current_user={@current_user}
   />
-  <main class="md:overflow-auto h-full">
+  <main class="md:overflow-auto h-full" phx-hook="FullstorySync" id="main">
     <.live_component
       :if={@current_user}
       module={AlertsUIWeb.ActivityTracker}

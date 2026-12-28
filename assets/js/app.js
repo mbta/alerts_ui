@@ -23,7 +23,7 @@ import { LiveSocket } from "phoenix_live_view"
 import topbar from "../vendor/topbar"
 import Hooks from "./hooks/hooks"
 
-import "./fullstory";
+import "./fullstoryAndSentry";
 
 let csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 let liveSocket = new LiveSocket(
@@ -34,7 +34,15 @@ let liveSocket = new LiveSocket(
     heartbeatIntervalMs: 30_000,
     timeout: 60_000,
     hooks: Hooks,
-    params: { _csrf_token: csrfToken },
+    params: () => {
+      const fullstoryUrl = window.FS && typeof window.FS.getCurrentSessionURL === "function"
+        ? window.FS.getCurrentSessionURL(true)
+        : null;
+      return {
+        _csrf_token: csrfToken,
+        fullstory_url: fullstoryUrl
+      }
+    },
     dom: {
       // So that resizing a textarea does not undo itself 
       // https://github.com/phoenixframework/phoenix_live_view/issues/1011

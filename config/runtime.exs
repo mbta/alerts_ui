@@ -69,7 +69,8 @@ cond do
       dsn: System.fetch_env!("SENTRY_DSN"),
       environment_name: System.get_env("SENTRY_ENV", "local"),
       enable_source_code_context: true,
-      root_source_code_paths: [File.cwd!()]
+      root_source_code_paths: [File.cwd!()],
+      logs: [level: :error]
 
     secret_key_base =
       System.get_env("SECRET_KEY_BASE") ||
@@ -145,7 +146,9 @@ cond do
       s3_bucket_name: System.get_env("S3_BUCKET_NAME", ""),
       s3_bucket_prefix: System.get_env("S3_BUCKET_PREFIX", ""),
       translated_cause_effect_detail?: get_translated_cause_effect_detail.(),
-      sentry_env: System.get_env("SENTRY_ENV")
+      sentry_env: System.get_env("SENTRY_ENV"),
+      sentry_org_slug: System.get_env("SENTRY_ORG_SLUG", ""),
+      sentry_dsn: System.get_env("SENTRY_DSN", "")
 
     config :mbta_v3_api,
       base_url: String.replace_trailing(System.fetch_env!("API_URL"), "/", ""),
@@ -192,7 +195,9 @@ cond do
       trapeze_import?: false,
       s3_bucket_name: System.get_env("S3_BUCKET_NAME", ""),
       s3_bucket_prefix: System.get_env("S3_BUCKET_PREFIX", ""),
-      sentry_env: System.get_env("SENTRY_ENV")
+      sentry_env: System.get_env("SENTRY_ENV"),
+      sentry_org_slug: System.get_env("SENTRY_ORG_SLUG", ""),
+      sentry_dsn: System.get_env("SENTRY_DSN", "")
 
     config :sentry,
       # Prevents sentry reporting in local environments

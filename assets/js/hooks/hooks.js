@@ -1,3 +1,5 @@
+import { Fullstory, isInitialized } from "@fullstory/browser";
+
 let Hooks = {};
 Hooks.ActivityTracker = {
   throttled: false,
@@ -287,5 +289,21 @@ Hooks.FilterSelect = {
     });
   },
 };
+
+// Waits for Fullstory to be initialized, then sends the session's URL to be stored on the socket
+Hooks.FullstorySync = {
+  async mounted() {
+    if (!isInitialized()) return;
+    try {
+      const url = await Fullstory("getSessionAsync", { format: "url.now" });
+      if (url) {
+        this.pushEvent("set_fullstory_url", { url });
+      }
+    } catch (_err) {
+      // ignore, might be blocked by ad-blockers or network failure
+    }
+  },
+
+}
 
 export default Hooks;
