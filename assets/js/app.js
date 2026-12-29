@@ -22,8 +22,13 @@ import { Socket } from "phoenix"
 import { LiveSocket } from "phoenix_live_view"
 import topbar from "../vendor/topbar"
 import Hooks from "./hooks/hooks"
+import { MapHooks } from "maplibrex"
 
 import "./fullstory";
+
+import { getVersion, setWorkerUrl } from "maplibre-gl"
+
+setWorkerUrl(`/assets/js/maplibre-gl-worker.mjs?v=${getVersion()}`)
 
 let csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 let liveSocket = new LiveSocket(
@@ -33,7 +38,7 @@ let liveSocket = new LiveSocket(
     longPollFallbackMs: 3_000,
     heartbeatIntervalMs: 30_000,
     timeout: 60_000,
-    hooks: Hooks,
+    hooks: { ...Hooks, ...MapHooks },
     params: { _csrf_token: csrfToken },
     dom: {
       // So that resizing a textarea does not undo itself 

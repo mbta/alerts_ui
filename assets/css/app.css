@@ -1,4 +1,6 @@
 @import "tailwindcss" source(none);
+@import "maplibre-gl/dist/maplibre-gl.css";
+@import "../../deps/maplibrex/assets/css/maplibrex.css";
 @source "../css";
 @source "../js";
 @source "../../lib/alerts_ui_web";

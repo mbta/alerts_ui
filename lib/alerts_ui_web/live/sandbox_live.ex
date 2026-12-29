@@ -7,6 +7,7 @@ defmodule AlertsUIWeb.SandboxLive do
   alias AlertsUI.SkateDetours.GetDetours
   alias AlertsUI.Alerts
   alias AlertsUI.Models.AlertLifecycle
+  import AlertsUIWeb.DetoursMap
 
   @impl true
   def mount(_params, _session, socket) do

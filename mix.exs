@@ -119,6 +119,7 @@ defmodule AlertsUI.MixProject do
       {:live_isolated_component, "~> 0.11", only: :test},
       {:logster, "~> 1.1"},
       {:map_diff, "~> 1.3.4"},
+      {:maplibrex, "~> 0.8.0"},
       {:mbta_v3_api, git: "https://github.com/mbta/mbta_v3_api.git", branch: "main"},
       # Mock needs a newer version of meck to compile in erlang 29
       {:meck, "~> 1.3.0", only: :test, override: true},
@@ -168,8 +169,13 @@ defmodule AlertsUI.MixProject do
       "ecto.test_reset": ["ecto.drop", "ecto.test_setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["tailwind default", "esbuild default"],
-      "assets.deploy": ["tailwind default --minify", "esbuild default --minify", "phx.digest"],
+      "assets.build": ["tailwind default", "esbuild default", "maplibrex.copy_worker"],
+      "assets.deploy": [
+        "tailwind default --minify",
+        "esbuild default --minify",
+        "maplibrex.copy_worker",
+        "phx.digest"
+      ],
       sobelow:
         "sobelow --skip --exit=low --ignore Config.HTTPS --ignore-files lib/alerts_ui/ibi_alert_importer.ex",
       check: [
