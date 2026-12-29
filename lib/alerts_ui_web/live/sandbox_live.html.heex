@@ -59,11 +59,34 @@
         </tbody>
       </table>
     </div>
-    <div>
+    <div class="flex-grow">
       <p>Click on a detour to see a map</p>
-      <div :if={@active_detour}>
+      <div :if={@active_detour} class="text-text-invert">
         {@active_detour.id}
-        <.detours_map id="detours-map"></.detours_map>
+        <.detours_map
+          id="detours-map"
+          center={
+            @active_detour.route_pattern.stops
+            |> Enum.find(fn stop -> stop.type == "connecting" end)
+            |> Map.get(:lng_lat)
+          }
+        >
+          <.marker
+            :for={stop <- @active_detour.route_pattern.stops}
+            id={stop.id}
+            map_id="detours-map"
+            lng_lat={stop.lng_lat}
+            color="#22d3ee"
+            popup_text={stop.name}
+          >
+            <span
+              class="relative block size-2 cursor-pointer"
+              style="color: white;"
+            >
+              <span class={"absolute inset-0 rounded-full bg-current ring-2 ring-mbta-green " <> marker_class(stop.type)} />
+            </span>
+          </.marker>
+        </.detours_map>
       </div>
     </div>
   </div>

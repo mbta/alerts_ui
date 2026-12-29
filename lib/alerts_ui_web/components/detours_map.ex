@@ -6,45 +6,50 @@ defmodule AlertsUIWeb.DetoursMap do
   attr :class, :string, default: "w-full h-96 rounded-lg overflow-hidden"
   attr :center, :list, default: [-71.0589, 42.3601]
   attr :zoom, :float, default: 11.0
-  attr :style, :string, default: "https://demotiles.maplibre.org/style.json"
-  attr :events, :list, default: []
-  attr :show_nav, :boolean, default: true
+  attr :tile_server_url, :string, default: "https://cdn.mbta.com"
+  attr :scheme, :string, default: "xyz"
 
   slot :inner_block
 
   def detours_map(assigns) do
+    assigns = assign(assigns, :style, raster_style(assigns))
+
     ~H"""
     <.map
       id={@id}
       center={@center}
       zoom={@zoom}
-      class="h-96 w-full"
+      class={@class}
       style={@style}
-      events={@events}
     />
     <.navigation_control id="nav" map_id={@id} position="top-left" />
 
-    <.marker
-      id="1"
-      map_id={@id}
-      lng_lat={[-71.0589, 42.3601]}
-      color="#22d3ee"
-      popup_text="Boston"
-    />
-
-    <%!-- <.marker
-      :for={city <- @cities}
-      id={city.id}
-      map_id="map"
-      lng_lat={city.coords}
-      color="#22d3ee"
-      popup_text={city.name}
-    /> --%>
+    {render_slot(@inner_block)}
     """
   end
 
-  # The map pushes only the events its `events` attribute names.
-  def handle_event("map:moved", %{"center" => center, "zoom" => zoom}, socket) do
-    {:noreply, assign(socket, center: center, zoom: zoom)}
+  # Based on Dotcom https://github.com/mbta/dotcom/blob/bdd6c7f895101c497306f32f002ea62009de3033/config/config.exs#L87
+  # Doesn't currently work because we are blocked by CORS...
+  defp raster_style(assigns) do
+    %{
+      "version" => 8,
+      "sources" => %{
+        "raster-tiles" => %{
+          "type" => "raster",
+          "tiles" => ["#{assigns.tile_server_url}/osm_tiles/{z}/{x}/{y}.png"],
+          "tileSize" => 256,
+          "scheme" => assigns.scheme,
+          "attribution" =>
+            "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
+        }
+      },
+      "layers" => [
+        %{
+          "id" => "mbta-tiles",
+          "type" => "raster",
+          "source" => "raster-tiles"
+        }
+      ]
+    }
   end
 end

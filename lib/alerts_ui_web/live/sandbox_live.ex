@@ -8,6 +8,8 @@ defmodule AlertsUIWeb.SandboxLive do
   alias AlertsUI.Alerts
   alias AlertsUI.Models.AlertLifecycle
   import AlertsUIWeb.DetoursMap
+  import MaplibreX.Components
+  alias MBTAV3API.RoutePatterns.Repo, as: RoutePatterns
 
   @impl true
   def mount(_params, _session, socket) do
@@ -35,7 +37,43 @@ defmodule AlertsUIWeb.SandboxLive do
     active_detour =
       socket.assigns.detours |> Enum.find(fn detour -> "#{detour.id}" == detour_id end)
 
+    active_detour = prepare_detour_info(active_detour) |> IO.inspect()
+
     {:noreply, socket |> assign(active_detour: active_detour)}
+  end
+
+  defp prepare_detour_info(detour) do
+    route_patterns = get_route_patterns_of_detour(detour)
+    # just choose the first route pattern for now
+    selected_route_pattern = route_patterns |> hd()
+
+    stops =
+      selected_route_pattern.stops
+      |> Enum.map(fn stop ->
+        skipped? = stop.id in detour.missed_stops
+        connecting? = stop.id in detour.connection_points
+
+        type =
+          cond do
+            skipped? -> "skipped"
+            connecting? -> "connecting"
+            true -> "normal"
+          end
+
+        IO.inspect({skipped?, connecting?})
+        %{id: stop.id, name: stop.name, lng_lat: [stop.longitude, stop.latitude], type: type}
+      end)
+
+    Map.merge(detour, %{route_pattern: %{stops: stops}})
+  end
+
+  defp get_route_patterns_of_detour(detour) do
+    opts = [include: "representative_trip.stops,route", direction_id: detour.direction_id]
+
+    detour.route_id
+    |> RoutePatterns.by_route_id(opts)
+    |> Enum.reject(&String.contains?(&1.id, "Shuttle"))
+    |> IO.inspect()
   end
 
   def match_map(detours, alerts) do
@@ -124,6 +162,14 @@ defmodule AlertsUIWeb.SandboxLive do
       status == "Mismatch" -> tag_class <> "bg-mbta-bus text-text-invert"
       status == "No match" -> tag_class <> "bg-mbta-red"
       true -> ""
+    end
+  end
+
+  def marker_class(type) do
+    cond do
+      type == "skipped" -> "ring-mbta-red"
+      type == "connecting" -> "ring-mbta-green"
+      true -> "ring-primary"
     end
   end
 end

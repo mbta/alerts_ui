@@ -28,7 +28,7 @@ defmodule AlertsUIWeb.Router do
     plug :put_secure_browser_headers, %{
       "strict-transport-security" => "max-age=31536000",
       "content-security-policy" =>
-        "default-src 'self'; img-src 'self' https://rs.fullstory.com cdn.mbta.com data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://edge.fullstory.com https://rs.fullstory.com 'unsafe-inline'; connect-src 'self' https://edge.fullstory.com https://rs.fullstory.com https://demotiles.maplibre.org 'unsafe-inline'; worker-src 'self'"
+        "default-src 'self'; img-src 'self' https://rs.fullstory.com cdn.mbta.com data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://edge.fullstory.com https://rs.fullstory.com 'unsafe-inline'; connect-src 'self' https://edge.fullstory.com https://rs.fullstory.com https://cdn.mbta.com 'unsafe-inline'; worker-src 'self'"
     }
 
     plug :fetch_current_user
