@@ -10,6 +10,7 @@ defmodule AlertsUIWeb.Map do
   attr :zoom, :float, default: 11.0
   attr :tile_server_url, :string, default: "https://cdn.mbta.com"
   attr :scheme, :string, default: "xyz"
+  attr :bounds, :list, default: nil
 
   slot :inner_block
 
@@ -23,6 +24,7 @@ defmodule AlertsUIWeb.Map do
       zoom={@zoom}
       class={@class}
       style={@style}
+      bounds={@bounds}
     />
     <MaplibreX.Components.navigation_control id="nav" map_id={@id} position="top-left" />
 

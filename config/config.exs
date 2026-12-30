@@ -175,7 +175,9 @@ config :laboratory,
     {:show_bulk_download_page, "Show Commuter Rail download page", "Shows a page where you
     can download bulk Commuter Rail alerts."},
     {:show_fake_trips, "Show faked trips (dev/staging only)",
-     "Allows selecting hard-coded fake trips from extra_trips.json. This flag is ignored in production."}
+     "Allows selecting hard-coded fake trips from extra_trips.json. This flag is ignored in production."},
+    {:show_map, "Show map on affected service section",
+     "Shows a map of selected stops when making an alert"}
   ],
   cookie: [
     # one month,

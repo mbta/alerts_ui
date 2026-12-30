@@ -10,6 +10,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
   alias AlertsUI.Alerts
   alias AlertsUI.Models.ActivePeriod
   alias AlertsUI.SkateDetours.GetDetours
+  import AlertsUIWeb.AffectedServiceMap
   alias AlertsUIWeb.CreateAlertHelpers
   alias AlertsUIWeb.CreateAlertLive.AlertData
   alias AlertsUIWeb.CreateAlertLive.Helpers.GetKeyForModeEffect
@@ -1004,7 +1005,7 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
             multiple={false}
           />
         </div>
-        <div class="flex flex-col justify-start w-full md:w-[25%]">
+        <div class="flex flex-col justify-start w-full md:w-[25%] md:mr-8">
           <.select
             :if={
               show_directions_input?(@form[:combination].value) &&
@@ -1051,6 +1052,14 @@ defmodule AlertsUIWeb.CreateAlertLive.Slices.AffectedServiceSlice do
               }
             />
           </div>
+        </div>
+        <div :if={@show_map && show_stops_input?(@form[:combination].value)} class="flex-grow pb-6">
+          It's a map!
+          <.affected_service_map
+            id="affected_service_map"
+            selected_stops={@form[:stop_ids].value}
+            selections={@selections}
+          />
         </div>
       </div>
       <div
