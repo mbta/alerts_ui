@@ -151,58 +151,68 @@ defmodule AlertsUIWeb.DetoursSandboxLive do
     matched =
       Enum.find_value(
         alerts,
-        fn %{
-             alert_id: alert_id,
-             informed_entity: informed_entities,
-             active_period_start: active_period_start
-           } = _alert ->
+        fn %{informed_entity: informed_entities} = alert ->
           routes = Enum.map(informed_entities, fn ie -> ie.route_id end)
           directions = Enum.map(informed_entities, fn ie -> ie.direction_id end)
 
           route_match? = route_id in routes
 
-          # does this only populate in the feed?
-          alert_lifecycle = active_period_start |> AlertLifecycle.get_alert_lifecycle()
-
           direction_match? = direction_id in directions
 
           if route_match? and direction_match? do
-            detour_stops = MapSet.new(missed_stops)
-            alert_stops = MapSet.new(Enum.map(informed_entities, fn ie -> ie.stop_id end))
-
-            connections_conflict? =
-              not (MapSet.new(connection_points) |> MapSet.disjoint?(alert_stops))
-
-            stop_overlap_count = detour_stops |> MapSet.intersection(alert_stops) |> MapSet.size()
-            detour_stops_count = detour_stops |> MapSet.size()
-
-            result =
-              cond do
-                connections_conflict? ->
-                  %{status: "Mismatch", message: "Connection points conflict"}
-
-                alert_lifecycle == :UPCOMING ->
-                  %{status: "Mismatch", message: "Matching alert is upcoming"}
-
-                stop_overlap_count == detour_stops_count ->
-                  %{status: "Match", message: nil}
-
-                stop_overlap_count > 0 ->
-                  %{status: "Mismatch", message: "Stops do not overlap perfectly"}
-
-                true ->
-                  nil
-              end
-
-            if result do
-              %{status: status, message: message} = result
-              %{status: status, alert_id: alert_id, message: message}
-            end
+            overlap_status(
+              missed_stops,
+              connection_points,
+              alert
+            )
           end
         end
       )
 
     matched || %{status: "No match"}
+  end
+
+  defp overlap_status(missed_stops, connection_points, alert) do
+    %{
+      alert_id: alert_id,
+      informed_entity: informed_entities,
+      active_period_start: active_period_start
+    } = alert
+
+    detour_stops = MapSet.new(missed_stops)
+    alert_stops = MapSet.new(Enum.map(informed_entities, fn ie -> ie.stop_id end))
+
+    # does this only populate in the feed?
+    alert_lifecycle = active_period_start |> AlertLifecycle.get_alert_lifecycle()
+
+    connections_conflict? =
+      not (MapSet.new(connection_points) |> MapSet.disjoint?(alert_stops))
+
+    stop_overlap_count = detour_stops |> MapSet.intersection(alert_stops) |> MapSet.size()
+    detour_stops_count = detour_stops |> MapSet.size()
+
+    result =
+      cond do
+        connections_conflict? ->
+          %{status: "Mismatch", message: "Connection points conflict"}
+
+        alert_lifecycle == :UPCOMING ->
+          %{status: "Mismatch", message: "Matching alert is upcoming"}
+
+        stop_overlap_count == detour_stops_count ->
+          %{status: "Match", message: nil}
+
+        stop_overlap_count > 0 ->
+          %{status: "Mismatch", message: "Stops do not overlap perfectly"}
+
+        true ->
+          nil
+      end
+
+    if result do
+      %{status: status, message: message} = result
+      %{status: status, alert_id: alert_id, message: message}
+    end
   end
 
   # stylin'
