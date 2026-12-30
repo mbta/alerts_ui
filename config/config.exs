@@ -65,9 +65,15 @@ config :esbuild,
   version: "0.17.11",
   default: [
     args:
-      ~w(js/app.js --bundle --target=es2017 --outdir=../priv/static/assets --external:/fonts/* --external:/images/* --alias:@=.),
+      ~w(js/app.js --bundle --target=es2020 --outdir=../priv/static/assets --external:/fonts/* --external:/images/* --alias:@=.  --alias:@=. --external:@deck.gl/*),
     cd: Path.expand("../assets", __DIR__),
-    env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
+    env: %{
+      "NODE_PATH" => [
+        Path.expand("../deps", __DIR__),
+        Mix.Project.build_path(),
+        Path.expand("../assets/node_modules", __DIR__)
+      ]
+    }
   ]
 
 config :mbta_v3_api, api_version: "2021-01-09"
@@ -169,7 +175,9 @@ config :laboratory,
     {:show_bulk_download_page, "Show Commuter Rail download page", "Shows a page where you
     can download bulk Commuter Rail alerts."},
     {:show_fake_trips, "Show faked trips (dev/staging only)",
-     "Allows selecting hard-coded fake trips from extra_trips.json. This flag is ignored in production."}
+     "Allows selecting hard-coded fake trips from extra_trips.json. This flag is ignored in production."},
+    {:show_map, "Show map on affected service section",
+     "Shows a map of selected stops when making an alert"}
   ],
   cookie: [
     # one month,

@@ -1,0 +1,157 @@
+<section class="m-12">
+  <.h1 class="mb-0 text-3xl text-text-primary">Detours Sandbox 🏜️</.h1>
+
+  <div class="flex">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Detour ID</th>
+            <th>Route</th>
+            <th>Direction</th>
+            <th># of Skipped Stops</th>
+            <th>Cause</th>
+            <th>Activated on</th>
+            <th>Matching alert</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            :for={detour <- @detours}
+            class="hover:bg-secondary cursor-pointer"
+            phx-click="click_detour"
+            phx-value-id={detour.id}
+          >
+            <td>{detour.id}</td>
+            <td>{detour.route_id}</td>
+            <td>{Map.get(%{0 => "Outbound", 1 => "Inbound"}, detour.direction_id)}</td>
+            <td>
+              {if is_nil(detour.missed_stops),
+                do: "Text-only detour",
+                else: length(detour.missed_stops)}
+            </td>
+            <td>{detour.reason}</td>
+            <td>{detour.activated_at}</td>
+            <td>
+              <span class={match_class(Map.get(@match_map, detour.id).status)}>
+                {Map.get(@match_map, detour.id).status}
+              </span>
+
+              <.link
+                :if={alert_id = get_in(@match_map, [detour.id, :alert_id])}
+                class="text-primary hover:text-primary-hover hover:underline"
+                href={~p"/alerts/edit/#{alert_id}"}
+                onclick="event.stopPropagation()"
+                target="_blank"
+              >Alert #{alert_id}</.link>
+              <.link
+                :if={Map.get(@match_map, detour.id).status == "No match"}
+                class="text-primary hover:text-primary-hover hover:underline"
+                href={~p"/alerts/new/bus/detour"}
+                onclick="event.stopPropagation()"
+                target="_blank"
+              >Create alert</.link>
+              <p :if={msg = get_in(@match_map, [detour.id, :message])} class="mt-1">
+                {msg}
+              </p>
+              <p :if={get_in(@match_map, [detour.id, :skate_detour_id])} class="mt-1">
+                Linked via Alerts Manager!
+              </p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="flex-grow">
+      <p>Click on a detour to see a map</p>
+      <div :if={@active_detour} class="text-text-invert">
+        {@active_detour.id}
+        <.map
+          id="detours-map"
+          center={
+            @active_detour.route_pattern.stops
+            |> Enum.find(fn stop -> stop.type == "connecting" end)
+            |> Map.get(:lng_lat)
+          }
+        >
+          <%!-- The stops --%>
+          <MaplibreX.Components.marker
+            :for={stop <- @active_detour.route_pattern.stops}
+            id={stop.id}
+            map_id="detours-map"
+            lng_lat={stop.lng_lat}
+            popup_text={stop.name}
+          >
+            <span
+              class="relative block size-2 cursor-pointer"
+              style="color: white;"
+            >
+              <span class={"absolute inset-0 rounded-full bg-current ring-2 ring-mbta-green " <> marker_class(stop.type)} />
+            </span>
+          </MaplibreX.Components.marker>
+          <MaplibreX.Components.geojson_layer
+            id="route-shape"
+            map_id="detours-map"
+            type="line"
+            data={@active_detour.route_shape}
+            paint={
+              %{
+                "line-color" => "#2563eb",
+                "line-width" => 4,
+                "line-opacity" => 0.85,
+                "line-dasharray" => [2, 2]
+              }
+            }
+            layout={
+              %{
+                "line-cap" => "round",
+                "line-join" => "round"
+              }
+            }
+          />
+          <%!-- We think bypassed and detour features might be flipped in Skate data --%>
+          <MaplibreX.Components.geojson_layer
+            id="bypassed-segment"
+            map_id="detours-map"
+            type="line"
+            data={@active_detour.detour_features}
+            paint={
+              %{
+                "line-color" => "#be8dd9",
+                "line-width" => 4,
+                "line-opacity" => 0.85,
+                "line-dasharray" => [2, 2]
+              }
+            }
+            layout={
+              %{
+                "line-cap" => "round",
+                "line-join" => "round"
+              }
+            }
+          />
+          <MaplibreX.Components.geojson_layer
+            id="detoured-segment"
+            map_id="detours-map"
+            type="line"
+            data={@active_detour.bypassed_features}
+            paint={
+              %{
+                "line-color" => "#d62728",
+                "line-width" => 4,
+                "line-opacity" => 0.85,
+                "line-dasharray" => [2, 2]
+              }
+            }
+            layout={
+              %{
+                "line-cap" => "round",
+                "line-join" => "round"
+              }
+            }
+          />
+        </.map>
+      </div>
+    </div>
+  </div>
+</section>
