@@ -35,7 +35,6 @@ defmodule AlertsUIWeb.Map do
   end
 
   # Based on Dotcom https://github.com/mbta/dotcom/blob/bdd6c7f895101c497306f32f002ea62009de3033/config/config.exs#L87
-  # Doesn't currently work because we are blocked by CORS...
   defp raster_style(assigns) do
     %{
       "version" => 8,

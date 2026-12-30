@@ -17,6 +17,7 @@ defmodule AlertsUIWeb.AffectedServiceMap do
 
         Map.merge(stop, %{selected?: selected?})
       end)
+      |> Enum.uniq_by(fn stop -> stop.id end)
 
     bounds = get_bounds(Enum.map(available_stops, fn stop -> [stop.longitude, stop.latitude] end))
 
@@ -26,7 +27,7 @@ defmodule AlertsUIWeb.AffectedServiceMap do
     <.map id={@id} class="h-full min-h-96 min-w-48 text-text-invert" bounds={@bounds}>
       <MaplibreX.Components.marker
         :for={stop <- @available_stops}
-        id={stop.id}
+        id={"stop-#{stop.id}"}
         map_id={@id}
         lng_lat={[stop.longitude, stop.latitude]}
         popup_text={stop.name}
