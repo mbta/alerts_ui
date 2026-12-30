@@ -1,6 +1,6 @@
 defmodule AlertsUIWeb.DetoursSandboxLive do
   @moduledoc """
-  A page for experiments
+  A page for experiments with bus detours
   """
 
   use AlertsUIWeb, :live_view
@@ -129,6 +129,7 @@ defmodule AlertsUIWeb.DetoursSandboxLive do
     }
   end
 
+  # Iterate through the detours and see if any of them 'match' an existing alert in a meaningful way
   def match_map(detours, alerts) do
     Enum.reduce(detours, %{}, fn detour, acc ->
       if is_nil(detour.missed_stops) do
@@ -176,7 +177,8 @@ defmodule AlertsUIWeb.DetoursSandboxLive do
     %{
       alert_id: alert_id,
       informed_entity: informed_entities,
-      active_period_start: active_period_start
+      active_period_start: active_period_start,
+      skate_detour_id: skate_detour_id
     } = alert
 
     detour_stops = MapSet.new(missed_stops)
@@ -211,7 +213,7 @@ defmodule AlertsUIWeb.DetoursSandboxLive do
 
     if result do
       %{status: status, message: message} = result
-      %{status: status, alert_id: alert_id, message: message}
+      %{status: status, alert_id: alert_id, message: message, skate_detour_id: skate_detour_id}
     end
   end
 

@@ -54,6 +54,9 @@
               <p :if={msg = get_in(@match_map, [detour.id, :message])} class="mt-1">
                 {msg}
               </p>
+              <p :if={get_in(@match_map, [detour.id, :skate_detour_id])} class="mt-1">
+                Linked via Alerts Manager!
+              </p>
             </td>
           </tr>
         </tbody>
