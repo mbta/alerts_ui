@@ -10,9 +10,6 @@ defmodule AlertsUIWeb.AffectedServiceMap do
   attr :selected_stops, :list, default: []
 
   def affected_service_map(assigns) do
-    available_routes = Map.get(assigns.selections, :available_routes, [])
-    available_schedules = Map.get(assigns.selections, :available_schedules, [])
-
     available_stops =
       Map.get(assigns.selections, :available_stops, [])
       |> Enum.map(fn stop ->
@@ -21,13 +18,7 @@ defmodule AlertsUIWeb.AffectedServiceMap do
         Map.merge(stop, %{selected?: selected?})
       end)
 
-    IO.inspect(assigns.selected_stops)
-
-    bounds =
-      get_bounds(Enum.map(available_stops, fn stop -> [stop.longitude, stop.latitude] end))
-      |> IO.inspect(label: "bounds")
-
-    # IO.inspect(available_stops, label: "routes")
+    bounds = get_bounds(Enum.map(available_stops, fn stop -> [stop.longitude, stop.latitude] end))
 
     assigns = assign(assigns, %{available_stops: available_stops, bounds: bounds})
 
@@ -74,8 +65,6 @@ defmodule AlertsUIWeb.AffectedServiceMap do
     west = Enum.min(longitudes)
     north = Enum.max(latitudes)
     east = Enum.max(longitudes)
-
-    IO.inspect(north - south)
 
     buffer_lon = 0.1 * (east - west)
     buffer_lat = 0.1 * (north - south)

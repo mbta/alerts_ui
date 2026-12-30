@@ -23,6 +23,8 @@ defmodule AlertsUIWeb.Map do
       center={@center}
       zoom={@zoom}
       class={@class}
+      max_zoom={18}
+      min_zoom={7}
       style={@style}
       bounds={@bounds}
     />
