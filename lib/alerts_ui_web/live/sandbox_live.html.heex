@@ -86,27 +86,6 @@
               <span class={"absolute inset-0 rounded-full bg-current ring-2 ring-mbta-green " <> marker_class(stop.type)} />
             </span>
           </.marker>
-          <%!-- The route shape --%>
-          <.geojson_layer
-            id="route-shape-arrows"
-            map_id="detours-map"
-            type="symbol"
-            data={@active_detour.route_shape}
-            layout={
-              %{
-                "symbol-placement" => "line",
-                "symbol-spacing" => 90,
-                "text-field" => "▸",
-                "text-size" => 24,
-                "text-keep-upright" => false
-              }
-            }
-            paint={
-              %{
-                "text-color" => "#2563eb"
-              }
-            }
-          />
           <.geojson_layer
             id="route-shape"
             map_id="detours-map"
@@ -115,6 +94,46 @@
             paint={
               %{
                 "line-color" => "#2563eb",
+                "line-width" => 4,
+                "line-opacity" => 0.85,
+                "line-dasharray" => [2, 2]
+              }
+            }
+            layout={
+              %{
+                "line-cap" => "round",
+                "line-join" => "round"
+              }
+            }
+          />
+          <.geojson_layer
+            id="bypassed-segment"
+            map_id="detours-map"
+            type="line"
+            data={@active_detour.detour_features}
+            paint={
+              %{
+                "line-color" => "#be8dd9",
+                "line-width" => 4,
+                "line-opacity" => 0.85,
+                "line-dasharray" => [2, 2]
+              }
+            }
+            layout={
+              %{
+                "line-cap" => "round",
+                "line-join" => "round"
+              }
+            }
+          />
+          <.geojson_layer
+            id="detoured-segment"
+            map_id="detours-map"
+            type="line"
+            data={@active_detour.bypassed_features}
+            paint={
+              %{
+                "line-color" => "#d62728",
                 "line-width" => 4,
                 "line-opacity" => 0.85,
                 "line-dasharray" => [2, 2]

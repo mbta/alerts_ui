@@ -42,17 +42,44 @@ defmodule AlertsUIWeb.SandboxLive do
     {:noreply, socket |> assign(active_detour: active_detour)}
   end
 
+  # There are 4 types of route segments:
+  # 1. before_detour and after_detour are "regular" service
+  # 2. bypassed_segment is the part of the route that is not taken
+  # 3. detour_segment is the new route that will be taken
   defp transform_route_segments(detour) do
-    segments = detour.route_segments
+    segments = detour.route_segments |> IO.inspect()
 
-    route_shape =
-      Map.keys(segments)
-      |> Enum.flat_map(fn segment_name ->
-        Map.get(segments, segment_name)
-        |> Enum.map(fn %{"lat" => lat, "lon" => lon} = _segment -> [lon, lat] end)
+    bypassed_features =
+      Map.get(segments, :bypassed_segment, [])
+      |> transform_segment_to_feature_collection("bypassed")
+
+    detour_features =
+      Map.get(segments, :detour_segment, []) |> transform_segment_to_feature_collection("detour")
+
+    features =
+      [:before_detour, :after_detour]
+      |> Enum.map(fn segment_name ->
+        lng_lats =
+          Map.get(segments, segment_name)
+          |> Enum.map(fn %{"lat" => lat, "lon" => lon} = _segment -> [lon, lat] end)
+
+        geojson_feature(lng_lats, segment_name)
       end)
+      |> geojson_feature_collection()
 
-    Map.merge(detour, %{route_shape: format_geojson_line("Route shape", route_shape)})
+    Map.merge(detour, %{
+      route_shape: features,
+      bypassed_features: bypassed_features,
+      detour_features: detour_features
+    })
+  end
+
+  defp transform_segment_to_feature_collection(segment, name) do
+    segment
+    |> Enum.map(fn %{"lat" => lat, "lon" => lon} = _segment -> [lon, lat] end)
+    |> geojson_feature(name)
+    |> List.wrap()
+    |> geojson_feature_collection()
   end
 
   defp add_stop_coordinates(detour) do
@@ -84,19 +111,21 @@ defmodule AlertsUIWeb.SandboxLive do
     |> Enum.reject(&String.contains?(&1.id, "Shuttle"))
   end
 
-  defp format_geojson_line(name, lng_lats) do
+  defp geojson_feature(lng_lats, name) do
+    %{
+      "type" => "Feature",
+      "properties" => %{"name" => name},
+      "geometry" => %{
+        "type" => "LineString",
+        "coordinates" => lng_lats
+      }
+    }
+  end
+
+  defp geojson_feature_collection(features) do
     %{
       "type" => "FeatureCollection",
-      "features" => [
-        %{
-          "type" => "Feature",
-          "properties" => %{"name" => name},
-          "geometry" => %{
-            "type" => "LineString",
-            "coordinates" => lng_lats
-          }
-        }
-      ]
+      "features" => features
     }
   end
 
