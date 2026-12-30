@@ -7,8 +7,7 @@ defmodule AlertsUIWeb.SandboxLive do
   alias AlertsUI.SkateDetours.GetDetours
   alias AlertsUI.Alerts
   alias AlertsUI.Models.AlertLifecycle
-  import AlertsUIWeb.DetoursMap
-  import MaplibreX.Components
+  import AlertsUIWeb.Map
   alias MBTAV3API.RoutePatterns.Repo, as: RoutePatterns
 
   @impl true

@@ -63,7 +63,7 @@
       <p>Click on a detour to see a map</p>
       <div :if={@active_detour} class="text-text-invert">
         {@active_detour.id}
-        <.detours_map
+        <.map
           id="detours-map"
           center={
             @active_detour.route_pattern.stops
@@ -72,7 +72,7 @@
           }
         >
           <%!-- The stops --%>
-          <.marker
+          <MaplibreX.Components.marker
             :for={stop <- @active_detour.route_pattern.stops}
             id={stop.id}
             map_id="detours-map"
@@ -85,8 +85,8 @@
             >
               <span class={"absolute inset-0 rounded-full bg-current ring-2 ring-mbta-green " <> marker_class(stop.type)} />
             </span>
-          </.marker>
-          <.geojson_layer
+          </MaplibreX.Components.marker>
+          <MaplibreX.Components.geojson_layer
             id="route-shape"
             map_id="detours-map"
             type="line"
@@ -106,7 +106,8 @@
               }
             }
           />
-          <.geojson_layer
+          <%!-- We think bypassed and detour features might be flipped in Skate data --%>
+          <MaplibreX.Components.geojson_layer
             id="bypassed-segment"
             map_id="detours-map"
             type="line"
@@ -126,7 +127,7 @@
               }
             }
           />
-          <.geojson_layer
+          <MaplibreX.Components.geojson_layer
             id="detoured-segment"
             map_id="detours-map"
             type="line"
@@ -146,7 +147,7 @@
               }
             }
           />
-        </.detours_map>
+        </.map>
       </div>
     </div>
   </div>

@@ -1,6 +1,5 @@
-defmodule AlertsUIWeb.DetoursMap do
+defmodule AlertsUIWeb.Map do
   use Phoenix.Component
-  import MaplibreX.Components
 
   attr :id, :string, required: true
   attr :class, :string, default: "w-full h-96 rounded-lg overflow-hidden"
@@ -11,18 +10,18 @@ defmodule AlertsUIWeb.DetoursMap do
 
   slot :inner_block
 
-  def detours_map(assigns) do
+  def map(assigns) do
     assigns = assign(assigns, :style, raster_style(assigns))
 
     ~H"""
-    <.map
+    <MaplibreX.Components.map
       id={@id}
       center={@center}
       zoom={@zoom}
       class={@class}
       style={@style}
     />
-    <.navigation_control id="nav" map_id={@id} position="top-left" />
+    <MaplibreX.Components.navigation_control id="nav" map_id={@id} position="top-left" />
 
     {render_slot(@inner_block)}
     """
