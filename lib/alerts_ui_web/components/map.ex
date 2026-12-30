@@ -1,4 +1,7 @@
 defmodule AlertsUIWeb.Map do
+  @moduledoc """
+  A reusable map component that renders tiles based on the MBTA's tile server
+  """
   use Phoenix.Component
 
   attr :id, :string, required: true

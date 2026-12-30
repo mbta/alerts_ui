@@ -150,7 +150,7 @@ defmodule AlertsUIWeb.Router do
       live("/db", DBPageLive)
       live("/import", IBIImporterLive)
       live("/feature_flags", FeatureFlagsLive)
-      live("/sandbox", SandboxLive)
+      live("/detours_sandbox", DetoursSandboxLive)
     end
   end
 

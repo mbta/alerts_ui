@@ -1,12 +1,13 @@
-defmodule AlertsUIWeb.SandboxLive do
+defmodule AlertsUIWeb.DetoursSandboxLive do
   @moduledoc """
   A page for experiments
   """
 
   use AlertsUIWeb, :live_view
-  alias AlertsUI.SkateDetours.GetDetours
+
   alias AlertsUI.Alerts
   alias AlertsUI.Models.AlertLifecycle
+  alias AlertsUI.SkateDetours.GetDetours
   import AlertsUIWeb.Map
   alias MBTAV3API.RoutePatterns.Repo, as: RoutePatterns
 
@@ -46,7 +47,7 @@ defmodule AlertsUIWeb.SandboxLive do
   # 2. bypassed_segment is the part of the route that is not taken
   # 3. detour_segment is the new route that will be taken
   defp transform_route_segments(detour) do
-    segments = detour.route_segments |> IO.inspect()
+    segments = detour.route_segments
 
     bypassed_features =
       Map.get(segments, :bypassed_segment, [])
