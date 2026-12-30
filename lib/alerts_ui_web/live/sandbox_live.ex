@@ -37,12 +37,25 @@ defmodule AlertsUIWeb.SandboxLive do
     active_detour =
       socket.assigns.detours |> Enum.find(fn detour -> "#{detour.id}" == detour_id end)
 
-    active_detour = prepare_detour_info(active_detour) |> IO.inspect()
+    active_detour = active_detour |> add_stop_coordinates() |> transform_route_segments()
 
     {:noreply, socket |> assign(active_detour: active_detour)}
   end
 
-  defp prepare_detour_info(detour) do
+  defp transform_route_segments(detour) do
+    segments = detour.route_segments
+
+    route_shape =
+      Map.keys(segments)
+      |> Enum.flat_map(fn segment_name ->
+        Map.get(segments, segment_name)
+        |> Enum.map(fn %{"lat" => lat, "lon" => lon} = _segment -> [lon, lat] end)
+      end)
+
+    Map.merge(detour, %{route_shape: format_geojson_line("Route shape", route_shape)})
+  end
+
+  defp add_stop_coordinates(detour) do
     route_patterns = get_route_patterns_of_detour(detour)
     # just choose the first route pattern for now
     selected_route_pattern = route_patterns |> hd()
@@ -50,17 +63,13 @@ defmodule AlertsUIWeb.SandboxLive do
     stops =
       selected_route_pattern.stops
       |> Enum.map(fn stop ->
-        skipped? = stop.id in detour.missed_stops
-        connecting? = stop.id in detour.connection_points
-
         type =
           cond do
-            skipped? -> "skipped"
-            connecting? -> "connecting"
+            stop.id in detour.missed_stops -> "skipped"
+            stop.id in detour.connection_points -> "connecting"
             true -> "normal"
           end
 
-        IO.inspect({skipped?, connecting?})
         %{id: stop.id, name: stop.name, lng_lat: [stop.longitude, stop.latitude], type: type}
       end)
 
@@ -73,7 +82,22 @@ defmodule AlertsUIWeb.SandboxLive do
     detour.route_id
     |> RoutePatterns.by_route_id(opts)
     |> Enum.reject(&String.contains?(&1.id, "Shuttle"))
-    |> IO.inspect()
+  end
+
+  defp format_geojson_line(name, lng_lats) do
+    %{
+      "type" => "FeatureCollection",
+      "features" => [
+        %{
+          "type" => "Feature",
+          "properties" => %{"name" => name},
+          "geometry" => %{
+            "type" => "LineString",
+            "coordinates" => lng_lats
+          }
+        }
+      ]
+    }
   end
 
   def match_map(detours, alerts) do
